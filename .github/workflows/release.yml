@@ -1,0 +1,82 @@
+name: Publish Zotero Plugin Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prepare release notes and verify XPI asset
+        id: meta
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          XPI="dist/zotero-universal-plugin-${VERSION}.xpi"
+          if [ ! -f "$XPI" ]; then
+            python3 build-xpi.py --no-push
+          fi
+          if [ ! -f "$XPI" ]; then
+            echo "XPI not found: $XPI" >&2
+            exit 1
+          fi
+          SHA256=$(sha256sum "$XPI" | awk '{print $1}')
+          BYTES=$(wc -c < "$XPI" | tr -d ' ')
+          python3 - "$VERSION" "$XPI" "$SHA256" "$BYTES" <<'PY' > release-notes.md
+          import re, sys
+          from pathlib import Path
+
+          version, xpi, sha256, bytes_len = sys.argv[1:5]
+          section = ""
+          for doc in ("CHANGELOG.md", "README.md"):
+              p = Path(doc)
+              if not p.exists():
+                  continue
+              text = p.read_text(encoding="utf-8")
+              m = re.search(rf"(?ms)^##\s+v?{re.escape(version)}\b[^\n]*\n(.*?)(?=^##\s+|\Z)", text)
+              if m:
+                  section = m.group(1).strip()
+                  break
+
+          print(f"## Zotero 万能插件 v{version}\n")
+          if section:
+              print(section)
+          else:
+              print(f"发布 Zotero 万能插件 `v{version}` 安装包。")
+          print("\n---\n")
+          print("### 安装包校验与安装方式\n")
+          print(f"- **安装包文件**：`{Path(xpi).name}`（{int(bytes_len):,} 字节）")
+          print(f"- **SHA-256**：`{sha256}`")
+          print("- **安装步骤**：下载下方 `.xpi` 文件 → 打开 Zotero `工具 → 插件 → Install Plugin From File…` 安装 → 完全重启 Zotero。")
+          PY
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "xpi=$XPI" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          XPI="${{ steps.meta.outputs.xpi }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "Zotero 万能插件 v${VERSION}" --notes-file release-notes.md --latest
+            gh release upload "$TAG" "$XPI" --clobber
+          else
+            gh release create "$TAG" "$XPI" \
+              --title "Zotero 万能插件 v${VERSION}" \
+              --notes-file release-notes.md \
+              --latest
+          fi

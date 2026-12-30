@@ -1,10 +1,12 @@
 """只打包运行文件，逐文件核验包内数据；不包含测试、文献或个人配置。
-默认在构建并校验完成后，自动提交并推送到已配置的 Git 远端（传 --no-push 可跳过推送）。
+默认在构建并校验完成后，自动提交源码与最新 XPI，并推送 main 分支与 v<版本> 标签，
+由 GitHub Actions 自动在仓库右侧 Releases 发布对应发行版与版本介绍（传 --no-push 可跳过推送）。
 """
 from pathlib import Path
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import zipfile
@@ -24,6 +26,18 @@ def run_git(root: Path, *args: str, check: bool = True):
     )
 
 
+def extract_release_notes(root: Path, version: str) -> str:
+    for name in ('CHANGELOG.md', 'README.md'):
+        p = root / name
+        if not p.exists():
+            continue
+        text = p.read_text(encoding='utf-8')
+        m = re.search(rf'(?ms)^##\s+v?{re.escape(version)}\b[^\n]*\n(.*?)(?=^##\s+|\Z)', text)
+        if m:
+            return m.group(1).strip()
+    return f'Zotero 万能插件 v{version}'
+
+
 def sync_to_remote(root: Path, version: str, output: Path, latest: Path) -> dict:
     if not (root / '.git').exists():
         return {'pushed': False, 'reason': 'not_a_git_repo'}
@@ -41,25 +55,44 @@ def sync_to_remote(root: Path, version: str, output: Path, latest: Path) -> dict
         run_git(root, 'commit', '-m', f'release: zotero-universal-plugin v{version}')
         committed = True
 
+    tag = f'v{version}'
+    notes = extract_release_notes(root, version)
+    tag_msg = f'Zotero 万能插件 {tag}\n\n{notes}'
+    run_git(root, 'tag', '-fa', tag, '-m', tag_msg)
+
     push = run_git(root, 'push', '-u', 'origin', branch, check=False)
     if push.returncode != 0:
         return {
             'pushed': False,
             'committed': committed,
+            'tag': tag,
             'branch': branch,
             'remote': remote.stdout.strip(),
             'error': (push.stderr or push.stdout).strip(),
         }
+
+    push_tag = run_git(root, 'push', '--force', 'origin', f'refs/tags/{tag}', check=False)
+    if push_tag.returncode != 0:
+        return {
+            'pushed': False,
+            'committed': committed,
+            'tag': tag,
+            'branch': branch,
+            'remote': remote.stdout.strip(),
+            'error': (push_tag.stderr or push_tag.stdout).strip(),
+        }
+
     return {
         'pushed': True,
         'committed': committed,
+        'tag': tag,
         'branch': branch,
         'remote': remote.stdout.strip(),
     }
 
 
 def main():
-    parser = argparse.ArgumentParser(description='构建并校验 Zotero 万能插件 XPI，并自动推送到云端仓库')
+    parser = argparse.ArgumentParser(description='构建并校验 Zotero 万能插件 XPI，并自动推送分支与发行版标签')
     parser.add_argument('--no-push', action='store_true', help='仅本地构建与校验，不执行 Git 提交和推送')
     args = parser.parse_args()
 
