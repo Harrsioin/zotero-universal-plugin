@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<?xml-stylesheet href="context-menu-manager.css" type="text/css"?>
+<window id="universal-plugin-context-menu-manager"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        title="右键菜单管理"
+        width="900" height="680"
+        persist="width height screenX screenY">
+  <script src="context-menu-manager.js" type="application/javascript"/>
+  <html:main class="context-menu-shell">
+    <html:header>
+      <html:div><html:h1>右键菜单管理</html:h1><html:p>按场景分类，勾选决定显示哪些功能。更改立即生效。</html:p></html:div>
+      <html:button id="context-menu-close" class="context-menu-button" type="button">关闭</html:button>
+    </html:header>
+    <html:div class="context-menu-notice">仅列出当前场景可见功能；回收站专属功能归入“回收站”。仅控制菜单显隐，不禁用、不卸载、不删除其他插件，也不修改对方设置。隐藏后会自动整理分隔线。“右键菜单管理…”入口固定保留。</html:div>
+    <html:div class="context-menu-workspace">
+      <html:nav id="context-menu-scenes" class="context-menu-scenes" aria-label="菜单场景"></html:nav>
+      <html:section class="context-menu-content">
+        <html:div class="context-menu-toolbar">
+          <html:input id="context-menu-search" type="search" placeholder="搜索功能或插件名" aria-label="搜索功能或插件名"/>
+          <html:select id="context-menu-source-filter" aria-label="按来源筛选">
+            <html:option value="all">全部来源</html:option>
+            <html:option value="default">Zotero 默认</html:option>
+            <html:option value="plugin">插件功能</html:option>
+            <html:option value="own">万能插件</html:option>
+          </html:select>
+          <html:button id="context-menu-refresh" class="context-menu-button" type="button">刷新列表</html:button>
+        </html:div>
+        <html:div class="context-menu-heading">
+          <html:div><html:h2 id="context-menu-title">全部场景</html:h2><html:p id="context-menu-summary"></html:p></html:div>
+          <html:div class="context-menu-heading-actions">
+            <html:button id="context-menu-scene-all" class="context-menu-button" type="button">本类全部显示</html:button>
+            <html:button id="context-menu-show-all" class="context-menu-button" type="button">全部显示</html:button>
+          </html:div>
+        </html:div>
+        <html:div class="context-menu-legend"><html:span class="context-menu-badge default">Zotero 默认</html:span><html:span class="context-menu-badge plugin">插件</html:span><html:span class="context-menu-badge own">万能插件</html:span><html:span id="context-menu-status" aria-live="polite"></html:span></html:div>
+        <html:div id="context-menu-list" class="context-menu-list"></html:div>
+        <html:p id="context-menu-empty" class="context-menu-empty" hidden="hidden">没有符合当前筛选条件的菜单。</html:p>
+      </html:section>
+    </html:div>
+    </html:main>
+</window>

@@ -1,0 +1,7 @@
+const assert=require('node:assert/strict'),study=require('./reader-study');
+(async()=>{const {JSDOM}=await import('jsdom'),dom=new JSDOM('<body></body>'),doc=dom.window.document;let encodes=0,pages=0,saved,timerRan=false;const create=doc.createElement.bind(doc);let canvas;
+ doc.createElement=tag=>tag==='canvas'?(canvas={ownerDocument:doc,width:0,height:0,getContext:()=>({}),toDataURL:()=>{throw Error('禁止同步 PNG 编码');},toBlob:callback=>{encodes++;setTimeout(()=>callback(new dom.window.Blob(['png-preview'],{type:'image/png'})),20);}}):create(tag);
+ const app={pdfDocument:{getPage:async()=>{pages++;return {getViewport:()=>({width:1200,height:1600}),render:()=>({promise:Promise.resolve()})};}},pdfViewer:{getPageView:()=>({viewport:{width:600}})}},block={id:'figure',pageNumber:1,box:{left:.1,top:.2,width:.8,height:.4}},api={readAsset:async()=>null,writeAsset:async(b,url)=>saved=url};
+ const task=study.renderAsset(app,block,doc,api);setTimeout(()=>timerRan=true,0);const url=await task;assert(timerRan,'编码期间主线程应能处理其他任务');assert.equal(url,saved);assert.match(url,/^data:image\/png;base64,/);assert.equal(encodes,1);assert.equal(canvas.width,0);assert.equal(canvas.height,0);
+ const cached=await study.renderAsset(app,block,doc,{readAsset:async()=>saved});assert.equal(cached,saved);assert.equal(pages,1,'缓存命中不得重新渲染 PDF');dom.window.close();console.log('reader-async-image: asynchronous PNG encoding, responsive timer, native cache format and canvas release passed');
+})().catch(e=>{console.error(e);process.exitCode=1;});

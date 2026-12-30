@@ -1,0 +1,121 @@
+/* 列设置弹窗：与设置页统一的卡片控件风格，跟随 Zotero 明暗主题。 */
+#style-main {
+  --up-accent: var(--accent-blue, #4072e5);
+  --up-accent-soft: var(--accent-blue10, rgba(64, 114, 229, .1));
+  --up-text: var(--fill-primary, #202124);
+  --up-muted: var(--fill-secondary, #5f6368);
+  --up-card: var(--color-background, #fff);
+  --up-border: var(--color-border, rgba(0, 0, 0, .15));
+  --up-inset: var(--fill-quinary, rgba(0, 0, 0, .05));
+  --up-control-border: var(--color-border, rgba(0, 0, 0, .18));
+  background: var(--up-card);
+  box-sizing: border-box;
+  color: var(--up-text);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  font: message-box;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+#style-main *, #style-main *::before, #style-main *::after { box-sizing: border-box; }
+.up-dialog-head {
+  background: linear-gradient(135deg, #3f6fe0 0%, #5b7cf5 50%, #8a63e8 100%);
+  color: #fff;
+  padding: 16px 20px;
+}
+.up-dialog-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.up-dialog-sub { font-size: 12px; line-height: 1.5; margin: 5px 0 0; opacity: .88; }
+.up-dialog-body { flex: 1; min-height: 0; overflow: auto; padding: 16px 20px 8px; }
+#fields { display: grid; gap: 10px; }
+.up-field-row {
+  align-items: center;
+  background: var(--up-inset);
+  border-radius: 10px;
+  display: grid;
+  gap: 8px 10px;
+  grid-template-columns: 128px minmax(0, 1fr) 30px;
+  padding: 8px 10px;
+}
+.up-field-row.is-range { grid-template-columns: 128px minmax(0, 1fr) 44px 30px; }
+.up-field-row.is-checkbox { grid-template-columns: 128px minmax(0, 1fr) 30px; }
+.up-field-label { color: var(--up-text); font-size: 12.5px; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
+.up-range-value { color: var(--up-muted); font-size: 11.5px; font-variant-numeric: tabular-nums; text-align: right; }
+input, select, textarea, button { font: inherit; box-sizing: border-box; min-width: 0; }
+.up-control { color: inherit; font-size: 12.5px; }
+input:not([type="checkbox"]):not([type="range"]), select, textarea {
+  background: var(--color-control, var(--up-card));
+  border: 1px solid var(--up-control-border);
+  border-radius: 8px;
+  outline: 0;
+  padding: 6px 9px;
+  width: 100%;
+}
+input:not([type="checkbox"]):not([type="range"]), select { height: 30px; }
+textarea { height: 68px; line-height: 1.5; resize: vertical; }
+input:focus, select:focus, textarea:focus { border-color: var(--up-accent); box-shadow: 0 0 0 3px var(--up-accent-soft); }
+input[type="range"] { accent-color: var(--up-accent); width: 100%; }
+input[type="checkbox"] {
+  -moz-appearance: none;
+  appearance: none;
+  background: var(--fill-quarternary, rgba(0, 0, 0, .16));
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  height: 20px;
+  margin: 0;
+  position: relative;
+  transition: background .18s ease;
+  width: 36px;
+}
+input[type="checkbox"]::after {
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .28);
+  content: "";
+  height: 16px;
+  left: 2px;
+  position: absolute;
+  top: 2px;
+  transition: transform .18s ease;
+  width: 16px;
+}
+input[type="checkbox"]:checked { background: var(--up-accent); }
+input[type="checkbox"]:checked::after { transform: translateX(16px); }
+button { cursor: pointer; }
+.up-reset {
+  background: transparent;
+  border: 1px solid var(--up-control-border);
+  border-radius: 7px;
+  color: var(--up-muted);
+  height: 26px;
+  line-height: 1;
+  padding: 0;
+  width: 28px;
+}
+.up-reset:hover { border-color: var(--up-accent); color: var(--up-accent); }
+#error { color: var(--accent-red, #c33); font-size: 12px; margin: 0; padding: 4px 20px 0; white-space: pre-wrap; }
+#error:empty { display: none; }
+footer {
+  align-items: center;
+  background: var(--up-card);
+  border-top: 1px solid var(--up-border);
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 12px 20px;
+}
+.up-btn {
+  background: var(--color-control, var(--up-card));
+  border: 1px solid var(--up-control-border);
+  border-radius: 8px;
+  color: inherit;
+  font-size: 12.5px;
+  min-width: 76px;
+  padding: 7px 16px;
+}
+.up-btn:hover { border-color: var(--up-accent); }
+.up-btn-primary { background: var(--up-accent); border-color: transparent; color: #fff; font-weight: 600; }
+.up-btn-primary:hover { background: #3564d4; }
+.up-btn:disabled { cursor: default; opacity: .5; }

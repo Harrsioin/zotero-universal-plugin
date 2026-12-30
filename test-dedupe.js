@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict'),dedupe=require('./dedupe.js');
+const item=(id,overrides={})=>{const fields={title:'A sufficiently descriptive academic paper',DOI:'10.1234/example',date:'2025',...overrides};return {id,key:'KEY'+id,libraryID:1,itemTypeID:22,parentID:null,dateAdded:`2025-01-${String(id).padStart(2,'0')}`,dateModified:`2025-02-${String(id).padStart(2,'0')}`,getField:k=>fields[k]||'',getCreators:()=>[{lastName:'Smith',firstName:'A'}],isRegularItem:()=>true,isEditable:()=>true,toJSON:()=>fields,...overrides};};
+(async()=>{
+ const a=item(1),b=item(2,{DOI:'https://doi.org/10.1234/example'}),other=item(3,{DOI:'10.1234/other'});
+ assert(dedupe.matches(a,b));assert(!dedupe.matches(a,other));assert(!dedupe.matches(a,{...b,libraryID:2}));assert(!dedupe.matches(a,{...b,itemTypeID:1}));
+ assert(dedupe.matches(item(4,{DOI:''}),item(5,{DOI:''})));assert(!dedupe.matches(item(4,{DOI:'',title:'Editorial'}),item(5,{DOI:'',title:'Editorial'})));
+ assert(!dedupe.matches(item(4,{DOI:'',date:'2024'}),item(5,{DOI:''})));
+ assert(!dedupe.matches(item(4,{DOI:'',getCreators:()=>[]}),item(5,{DOI:''})));
+ assert.equal(dedupe.master([b,a],'oldest').id,1);assert.equal(dedupe.master([a,b],'newest').id,2);assert.equal(dedupe.master([a,b],'modified').id,2);
+ assert.equal(dedupe.master([a,item(2,{abstractNote:'Detailed information.'})],'detailed').id,2);
+ assert.equal(dedupe.choose([a,b],new Set([2]),'existing','newest').id,1);assert.equal(dedupe.choose([a,b],new Set([2]),'new','oldest').id,2);
+ let config={enabled:true,action:'new',master:'detailed'},queries=0,merges=[],jobs=new Map(),tick=0,asks=0,book=new Map([[1,a],[2,b]]);
+ const api={config:()=>config,get:id=>book.get(id),candidates:async()=>{queries++;return [...book.values()];},schedule:fn=>{jobs.set(++tick,fn);return tick;},cancel:id=>jobs.delete(id),yield:async()=>{},error:e=>{throw e;},ask:async()=>{asks++;return 'all';},merge:async(primary,others)=>{merges.push({primary:primary.id,others:others.map(i=>i.id)});others.forEach(i=>i.deleted=true);}};
+ const engine=dedupe.create(api);assert.equal(queries,0,'初始化不得搜索文库');engine.notify('modify','item',[1]);assert.equal(queries,0);assert.equal(engine.pending,0,'普通既有条目修改不得启动去重');
+ engine.notify('add','item',[2]);assert.equal(queries,0,'Notifier 中不能搜索或合并，避免阻塞事务');await engine.drain();assert.deepEqual(merges,[{primary:2,others:[1]}]);engine.stop();
+ a.deleted=false;b.deleted=false;queries=0;merges=[];config.action='all';const keep=dedupe.create(api);keep.notify('add','item',[2]);await keep.drain();assert.equal(merges.length,0);
+ keep.notify('modify','item',[2]);assert.equal(keep.pending,0,'只变标签等无关字段不得反复查询同组');keep.stop();
+ config.action='ask';const ask=dedupe.create(api);ask.notify('add','item',[2]);await ask.drain();assert.equal(asks,1);assert.equal(merges.length,0,'取消/保留全部不得合并');ask.stop();
+ config.action='existing';const existing=dedupe.create(api);existing.notify('add','item',[2]);await existing.drain();assert.equal(merges[0].primary,1);existing.stop();
+ a.deleted=false;b.deleted=false;merges=[];config.action='new';const readOnly=dedupe.create({...api,get:id=>({...book.get(id),isEditable:()=>false})});readOnly.notify('add','item',[2]);await readOnly.drain();assert.equal(merges.length,0);readOnly.stop();
+ const late=dedupe.create(api);late.notify('add','item',[2]);late.stop();await late.drain();assert.equal(merges.length,0,'关闭插件后不得执行排队合并');
+ config.enabled=false;const disabled=dedupe.create(api);disabled.notify('add','item',[2]);assert.equal(disabled.pending,0);disabled.stop();
+ console.log('dedupe: conservative identity, four master/action policies, no startup scan, deferred notifier, no-op metadata changes, permissions and shutdown passed');
+})().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),style=require('./library-style');
+const item={getField:k=>({extra:'DOI: 10/test\nRate: 3\nTitleTranslation: 译文：保留',firstCreator:'Smith et al.',publicationTitle:'',conferenceName:'Conference'}[k]||''),getTags:()=>[{tag:'⭐'},{tag:'⭐⭐'},{tag:'/reading'},{tag:'other'}],getCreators:()=>[{firstName:'A',lastName:'Smith'},{firstName:'B',lastName:'Lee'},{name:'Group',lastName:'Group',fieldMode:1}]};
+assert.equal(style.extra(item.getField('extra'),'titleTranslation'),'译文：保留');assert.equal(style.setExtra('DOI: x\nRate: 3\nOther: y','rate','5'),'DOI: x\nOther: y\nrate: 5');
+assert.equal(style.creators(item,{format:'${lastName} / ${firstName}',slices:'0:2,-1',join:'; '}),'Smith / A; Lee / B; Group / ');assert.equal(style.creators(item,{format:'${firstCreator}',slices:'0:1',join:', '}),'Smith et al.');
+assert.equal(style.publication(item,'publicationTitle, conferenceName, university'),'Conference');
+assert.equal(style.rating(item,new Map([['⭐',{}]]),'extra').value,3);assert.equal(style.rating(item,new Map([['⭐',{}]]),'tag').value,2);
+assert.equal(style.mapping('SCIIF','SCIIF=IF'),'IF');assert.equal(style.mapping('Q1','/Q(\\d)/=一区$1'),'一区1');
+assert.deepEqual(style.parseRanks({code:200,data:{officialRank:{all:{sci:'Q1',sciif:10.9}},customRank:{rank:['u&&&2'],rankInfo:[{uuid:'u',abbName:'AJG',twoRankText:'3'}]}}},'easyscholar'),{sci:'Q1',sciif:'10.9',AJG:'3[rank=2]'});
+assert.deepEqual(style.parseRanks({results:[{matched:true,labels:[{name:'IF',value:7},{name:'hidden',value:{}}]}]},'garden'),{IF:'7'});assert.throws(()=>style.parseRanks({code:401},'easyscholar'));
+assert.deepEqual(style.rankInfo('sci','Q1'),{key:'SCI',value:'Q1',rank:1});
+const columns=[{dataKey:'title'},{dataKey:'remarks-column-codex-local-rating'},{dataKey:'year'}],current={title:{width:200},absent:{hidden:false}};
+const group={dataKeys:['title','zoterostyle-rating'],prefs:{unavailable:{width:123},title:{width:300,ordinal:0},'zoterostyle-rating':{width:80,ordinal:1}}};
+const prefs=style.viewPrefs(group,columns,current);assert.equal(prefs.title.width,300);assert.equal(prefs[columns[1].dataKey].hidden,false);assert.equal(prefs.year.hidden,true);assert.deepEqual(current,{title:{width:200},absent:{hidden:false}});assert.ok(prefs.absent);assert.equal(prefs.unavailable.width,123);assert.equal(new Set(columns.map(c=>prefs[c.dataKey].ordinal)).size,columns.length);
+console.log('library-style: existing Extra and star tags, author slices, publication fallback, providers and imported view layouts passed');

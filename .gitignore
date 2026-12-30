@@ -1,0 +1,13 @@
+# 临时构建与本地核验目录
+.build-*/
+.incoming-*/
+package-check-*/
+node_modules/
+reference/
+tests/
+*.bak
+*.log
+
+# 历史旧版安装包默认忽略，仅保留 latest 与显式发布的版本包
+dist/*.xpi
+!dist/zotero-universal-plugin-latest.xpi

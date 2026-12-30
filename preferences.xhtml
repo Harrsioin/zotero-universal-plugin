@@ -1,0 +1,283 @@
+<vbox id="zotero-prefpane-universal-plugin"
+      xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+      xmlns:html="http://www.w3.org/1999/xhtml"
+      onload="Zotero.UniversalPluginPrefs.init(this.ownerDocument)">
+  <html:main class="universal-pref-shell">
+    <html:div class="up-hero">
+      <html:div class="up-hero-main">
+        <html:div class="up-logo" aria-hidden="true"><html:span>万</html:span></html:div>
+        <html:div class="up-hero-text">
+          <html:h1>万能插件</html:h1>
+          <html:p class="up-hero-sub">文献阅读 · 翻译 · AI · 文库整理</html:p>
+        </html:div>
+      </html:div>
+      <html:div class="up-hero-tags"><html:span class="up-instant">即时生效</html:span><html:span class="up-version">v1.0.1</html:span></html:div>
+    </html:div>
+
+    <html:div class="up-layout">
+    <html:nav class="up-quicknav" aria-label="设置分区">
+      <html:div class="up-nav-group"><html:span class="up-nav-title">AI 与助手</html:span><html:a href="#up-sec-ai">AI 接口</html:a><html:a href="#up-sec-prompts">提示词库</html:a><html:a href="#up-sec-memory">AI 记忆</html:a></html:div>
+      <html:div class="up-nav-group"><html:span class="up-nav-title">阅读与笔记</html:span><html:a href="#up-sec-reader">阅读器设置</html:a><html:a href="#up-sec-pdf">外部阅读器</html:a><html:a href="#up-sec-obsidian">Obsidian 笔记</html:a></html:div>
+      <html:div class="up-nav-group"><html:span class="up-nav-title">文库与整理</html:span><html:a href="#up-sec-style">文库列</html:a><html:a href="#up-sec-library">文库功能</html:a><html:a href="#up-sec-dedupe">自动去重</html:a><html:a href="#up-sec-sort">主视图排序</html:a><html:a href="#up-sec-coding">文献编码</html:a></html:div>
+      <html:div class="up-nav-group"><html:span class="up-nav-title">同步与配置</html:span><html:a href="#up-sec-theme">主题与宠物</html:a><html:a href="#up-sec-toolbar">工具栏按钮</html:a><html:a href="#universal-context-menu-manager">右键菜单</html:a><html:a href="#up-sec-sync">跨设备同步</html:a></html:div>
+    </html:nav>
+
+    <html:div class="up-content">
+    <html:div class="up-group">
+      <html:div class="up-group-head"><html:h3>AI 与助手</html:h3><html:span>接口、模型与提示词</html:span></html:div>
+      <html:div class="up-grid">
+        <html:section class="up-card up-card-ai" id="up-sec-ai">
+          <html:div class="up-card-head">
+            <html:div class="up-card-title"><html:h2>AI 接口与翻译</html:h2><html:span class="up-badge up-badge-ai">模型配置</html:span></html:div>
+            <html:p class="up-card-desc">支持 OpenAI 兼容（含 OpenCode Go）、Anthropic、Gemini、Ollama；全文翻译、标题翻译、AI 排版校验、AI 阅读助手与 AI 多文献分析共用当前激活的模型档案；密钥仅保存在本机。</html:p>
+          </html:div>
+          <html:div class="up-ai-profile-bar">
+            <html:label for="universal-ai-profile">当前档案</html:label>
+            <html:select id="universal-ai-profile" class="up-ai-profile-select"></html:select>
+            <html:button id="universal-ai-profile-add" class="up-btn" type="button">＋ 新建</html:button>
+            <html:button id="universal-ai-profile-remove" class="up-btn" type="button">删除</html:button>
+            <html:button id="universal-translate-test" class="up-btn up-btn-primary" type="button">测试连接</html:button>
+          </html:div>
+          <html:div class="up-ai-status-bar">
+            <html:p class="up-card-hint" id="universal-ai-protocol-hint"></html:p>
+            <html:span id="universal-translate-status" class="up-status" aria-live="polite"></html:span>
+          </html:div>
+          <html:div class="up-subpanel">
+            <html:div class="up-subpanel-head"><html:strong>基础连接</html:strong><html:span>填写 API 地址、密钥与模型即可使用；失焦或切换档案自动保存</html:span></html:div>
+            <html:div class="up-grid-2 up-form-grid">
+              <html:div class="universal-translate-row"><html:label for="universal-ai-profile-name">配置名称</html:label><html:input id="universal-ai-profile-name" type="text" placeholder="默认配置"/></html:div>
+              <html:div class="universal-translate-row"><html:label for="universal-ai-provider">服务商 / 协议</html:label><html:select id="universal-ai-provider"></html:select></html:div>
+              <html:div class="universal-translate-row"><html:label for="universal-translate-api-url">API 地址</html:label><html:input id="universal-translate-api-url" type="text" placeholder="https://api.openai.com/v1/chat/completions"/></html:div>
+              <html:div class="universal-translate-row has-action"><html:label for="universal-translate-api-key">API 密钥</html:label><html:div class="up-input-group"><html:input id="universal-translate-api-key" type="password" placeholder="sk-...（Ollama 本地可留空）"/><html:button id="universal-translate-key-toggle" class="up-btn up-btn-ghost" type="button" aria-pressed="false">显示</html:button></html:div></html:div>
+              <html:div class="universal-translate-row"><html:label for="universal-translate-model">模型名称</html:label><html:input id="universal-translate-model" type="text" placeholder="gpt-4o-mini"/></html:div>
+              <html:div class="universal-translate-row"><html:label for="universal-translate-target">翻译目标语言</html:label><html:input id="universal-translate-target" type="text" placeholder="简体中文"/></html:div>
+            </html:div>
+          </html:div>
+          <html:div class="up-subpanel up-subpanel-optional">
+            <html:div class="up-subpanel-head"><html:strong>对话参数与联网搜索</html:strong><html:span>以下全部可选，留空自动使用模型默认值，不影响翻译与基础对话</html:span></html:div>
+            <html:div class="up-grid-2 up-form-grid">
+              <html:div class="universal-translate-row"><html:label for="universal-translate-temperature">Temperature（随机度）</html:label><html:input id="universal-translate-temperature" type="number" min="0" max="2" step="0.1" placeholder="留空用模型默认（学术建议 0.2–0.5）"/><html:span class="up-field-help">越低越严谨稳定，越高越发散；留空即可</html:span></html:div>
+              <html:div class="universal-translate-row"><html:label for="universal-translate-max-tokens">最大输出 Token</html:label><html:input id="universal-translate-max-tokens" type="number" min="0" step="256" placeholder="留空用模型默认（如 4096）"/><html:span class="up-field-help">限制单次回答最长字数，留空由模型决定</html:span></html:div>
+              <html:div class="universal-translate-row"><html:label for="universal-translate-reasoning">推理强度</html:label><html:select id="universal-translate-reasoning"><html:option value="">默认（不强制指定）</html:option><html:option value="low">低（更快、省 Token）</html:option><html:option value="medium">中（平衡速度与深度）</html:option><html:option value="high">高（深度推理，较慢）</html:option></html:select><html:span class="up-field-help">仅对支持思考/推理的模型生效</html:span></html:div>
+              <html:div class="universal-translate-row"><html:label for="universal-ai-web-search-key">网页搜索 Key（可选）</html:label><html:input id="universal-ai-web-search-key" type="password" placeholder="Tavily API Key（不填则自动隐藏联网工具）"/><html:span class="up-field-help">仅在开启工具 Agent 且需要联网搜索时填写</html:span></html:div>
+            </html:div>
+          </html:div>
+          <html:div class="up-ai-extra-row">
+            <html:label class="up-toggle up-toggle-sm"><html:input id="universal-ai-selection-popup" type="checkbox"/><html:span>PDF 选区弹窗显示“AI 提问 / 引用到侧栏”</html:span></html:label>
+            <html:label class="up-toggle up-toggle-sm"><html:input id="universal-ai-note-inline" type="checkbox"/><html:span>笔记编辑器选区显示 AI 行内写作工具栏（改写/扩写/校对/提问）</html:span></html:label>
+            <html:label class="up-toggle up-toggle-sm"><html:input id="universal-ai-auto-save-qa" type="checkbox"/><html:span>AI 对话后自动将问答保存为条目子笔记</html:span></html:label>
+          </html:div>
+        </html:section>
+
+        <html:section class="up-card up-card-prompts up-span-2" id="up-sec-prompts">
+          <html:div class="up-card-head">
+            <html:div class="up-card-title"><html:h2>AI 提示词库</html:h2><html:span class="up-badge">单页编辑</html:span></html:div>
+            <html:p class="up-card-desc">分别配置阅读界面与主界面的提示词；点击条目在单页表单中编辑内容。</html:p>
+          </html:div>
+          <html:div class="up-prompt-tabs" role="tablist" aria-label="提示词使用界面">
+            <html:button id="universal-assistant-prompt-scope-reader" class="up-prompt-tab active" type="button" role="tab" aria-selected="true" data-prompt-scope="reader">阅读界面</html:button>
+            <html:button id="universal-assistant-prompt-scope-main" class="up-prompt-tab" type="button" role="tab" aria-selected="false" data-prompt-scope="main">主界面</html:button>
+            <html:span class="up-prompt-scope-hint" data-role="prompt-scope-hint"></html:span>
+          </html:div>
+          <html:div id="universal-assistant-prompts" class="universal-assistant-prompts"></html:div>
+          <html:div class="up-actions"><html:button id="universal-assistant-prompt-add" class="up-btn" type="button">＋ 新建提示词</html:button><html:button id="universal-assistant-prompts-reset" class="up-btn" type="button">恢复默认提示词</html:button><html:span id="universal-assistant-prompts-status" class="up-status" aria-live="polite"></html:span></html:div>
+        </html:section>
+
+        <html:section class="up-card up-card-memory up-span-2" id="up-sec-memory">
+          <html:div class="up-card-head">
+            <html:div class="up-card-title"><html:h2>AI 记忆</html:h2><html:span class="up-badge">长期生效</html:span></html:div>
+            <html:p class="up-card-desc">保存在本机 profile 的 Markdown 记忆文件（user.md / AGENTS.md / library.md）；每次 AI 对话（普通与工具 Agent）自动附加到系统提示，只保存在本机。</html:p>
+          </html:div>
+          <html:label class="up-toggle up-toggle-sm"><html:input id="universal-ai-memory-enabled" type="checkbox"/><html:span>启用 AI 记忆</html:span></html:label>
+          <html:div class="up-memory-grid">
+            <html:div class="up-memory-field"><html:label for="universal-ai-memory-user">用户偏好 <html:span class="up-memory-count" data-role="memory-count-user"></html:span></html:label><html:textarea id="universal-ai-memory-user" rows="4" placeholder="例如：回答用简体中文；先给结论再列依据；引用标注作者-年份；默认控制在 300 字内。"></html:textarea></html:div>
+            <html:div class="up-memory-field"><html:label for="universal-ai-memory-agents">助手工作规则 <html:span class="up-memory-count" data-role="memory-count-agents"></html:span></html:label><html:textarea id="universal-ai-memory-agents" rows="4" placeholder="例如：调用写入工具前先说明会改哪些条目；信息不足时先提问；不要编造参考文献。"></html:textarea></html:div>
+            <html:div class="up-memory-field"><html:label for="universal-ai-memory-library">领域背景 <html:span class="up-memory-count" data-role="memory-count-library"></html:span></html:label><html:textarea id="universal-ai-memory-library" rows="4" placeholder="例如：研究方向为乡村旅游与节庆活动；常用术语：乡村性、地方感、文化资本。"></html:textarea></html:div>
+          </html:div>
+          <html:div class="up-actions"><html:button id="universal-ai-memory-save" class="up-btn up-btn-primary" type="button">保存记忆</html:button><html:button id="universal-ai-memory-clear" class="up-btn" type="button">清空全部</html:button><html:span id="universal-ai-memory-status" class="up-status" aria-live="polite"></html:span></html:div>
+        </html:section>
+      </html:div>
+    </html:div>
+
+    <html:div class="up-group">
+      <html:div class="up-group-head"><html:h3>阅读与笔记</html:h3><html:span>批注、阅读器与外部工具</html:span></html:div>
+      <html:div class="up-grid">
+        <html:section class="up-card up-card-reader up-span-2" id="up-sec-reader">
+          <html:div class="up-card-head">
+            <html:div class="up-card-title"><html:h2>阅读器设置</html:h2><html:span class="up-badge">批注与对照页</html:span></html:div>
+            <html:p class="up-card-desc">配置批注颜色自动标签、新建批注文本整理、对照阅读器自动化选项与本地解析缓存。</html:p>
+          </html:div>
+          <html:div class="up-reader-grid">
+            <html:div class="up-stack">
+              <html:label class="up-toggle"><html:input id="universal-annotation-auto-tags" type="checkbox"/><html:span>自动添加颜色标签</html:span></html:label>
+              <html:fieldset class="up-fieldset"><html:legend>自动添加到</html:legend>
+                <html:label class="up-toggle up-toggle-sm"><html:input id="universal-annotation-auto-tags-highlight" type="checkbox"/><html:span>高亮</html:span></html:label>
+                <html:label class="up-toggle up-toggle-sm"><html:input id="universal-annotation-auto-tags-underline" type="checkbox"/><html:span>下划线</html:span></html:label>
+                <html:label class="up-toggle up-toggle-sm"><html:input id="universal-annotation-auto-tags-note" type="checkbox"/><html:span>笔记</html:span></html:label>
+              </html:fieldset>
+              <html:label class="up-toggle"><html:input id="universal-annotation-format-text" type="checkbox"/><html:span>自动整理新建批注文本</html:span></html:label>
+              <html:label class="up-toggle"><html:input id="universal-annotation-color-hints" type="checkbox"/><html:span>在颜色按钮旁显示名称</html:span></html:label>
+              <html:p class="up-card-hint">解析后的单栏结构化 Markdown 会自动保存并更新到该文献条目下（供下次免重解析、AI 省 Token 提问与全局搜索）；主工具栏的“批量解析”按钮可提前解析所选文献；检测到排版异常时自动调用已配置 AI 校验。</html:p>
+              <html:div class="up-cache-bar"><html:button id="universal-reader-cache-clear" class="up-btn" type="button">清理阅读解析缓存</html:button><html:span id="universal-reader-cache-stats" class="up-status" aria-live="polite"></html:span></html:div>
+            </html:div>
+            <html:div class="universal-colors up-panel"><html:div class="up-panel-head"><html:strong>颜色名称</html:strong><html:button id="universal-reset-colors" class="up-btn up-btn-sm" type="button">恢复默认</html:button></html:div><html:div id="universal-color-tag-editor"></html:div></html:div>
+          </html:div>
+        </html:section>
+
+        <html:section class="up-card up-card-annotations up-span-2">
+          <html:div class="up-inline-card">
+            <html:div class="up-card-head"><html:div class="up-card-title"><html:h2>文件夹与批注</html:h2></html:div><html:p class="up-card-desc">在文件夹右键菜单中按标签、颜色、批注类型汇总并导出 Markdown。</html:p></html:div>
+            <html:label class="up-toggle"><html:input id="universal-enable-annotations" type="checkbox"/><html:span>批注总览（文件夹右键）</html:span></html:label>
+          </html:div>
+        </html:section>
+
+        <html:section class="up-card up-card-obsidian up-span-2" id="up-sec-obsidian">
+          <html:div class="up-card-head">
+            <html:div class="up-card-title"><html:h2>Obsidian 文献笔记</html:h2></html:div>
+            <html:p class="up-card-desc">工具栏生成与侧栏自动导入同一 Markdown 文件；侧栏仅显示勾选的 YAML 字段，其余内容按原模板保留。</html:p>
+          </html:div>
+          <html:div class="up-obsidian-grid">
+            <html:div class="up-obsidian-col">
+              <html:div class="universal-obsidian-row"><html:label for="universal-obsidian-vault">库文件夹</html:label><html:input id="universal-obsidian-vault" type="text" placeholder="例如 D:\Obsidian\MyVault"/><html:button id="universal-obsidian-vault-browse" class="up-btn" type="button">浏览…</html:button></html:div>
+              <html:div class="universal-obsidian-row"><html:label for="universal-obsidian-folder">笔记子目录</html:label><html:input id="universal-obsidian-folder" type="text" placeholder="例如 文献笔记；留空存到库根目录"/></html:div>
+              <html:label class="up-field-label" for="universal-obsidian-template">固定模板</html:label>
+              <html:textarea id="universal-obsidian-template" class="universal-obsidian-template" rows="10" spellcheck="false"></html:textarea>
+              <html:p class="up-card-hint up-placeholder-hint">占位符：{{title}}、{{titleYaml}}、{{authors}}、{{year}}、{{publication}}、{{doi}}、{{url}}、{{abstract}}、{{tags}}、{{zoteroLink}}、{{zoteroNotes}}、{{itemKey}}、{{created}}</html:p>
+            </html:div>
+            <html:div class="up-obsidian-col">
+              <html:label class="up-field-label">侧栏显示字段（YAML）</html:label>
+              <html:div id="universal-obsidian-note-fields" class="universal-note-fields"></html:div>
+              <html:div class="universal-obsidian-row"><html:label for="universal-obsidian-note-field-custom">自定义字段</html:label><html:input id="universal-obsidian-note-field-custom" type="text" placeholder="YAML 字段名，例如 关键词"/><html:button id="universal-obsidian-note-field-add" class="up-btn" type="button">添加</html:button></html:div>
+              <html:div class="up-actions"><html:button id="universal-obsidian-template-reset" class="up-btn" type="button">恢复默认模板</html:button><html:button id="universal-obsidian-note-fields-reset" class="up-btn" type="button">恢复默认字段</html:button><html:span id="universal-obsidian-status" class="up-status" aria-live="polite"></html:span></html:div>
+            </html:div>
+          </html:div>
+        </html:section>
+
+        <html:section class="up-card up-card-pdf up-span-2" id="up-sec-pdf">
+          <html:div class="up-card-head">
+            <html:div class="up-card-title"><html:h2>外部 PDF 阅读器</html:h2></html:div>
+            <html:p class="up-card-desc">最多三个工具栏快捷图标；留空槽位不显示图标。</html:p>
+          </html:div>
+          <html:div class="up-reader-cards">
+            <html:div class="universal-pdf-reader-card"><html:div class="universal-pdf-reader-card-head"><html:strong>阅读器 1</html:strong><html:span id="universal-pdf-reader-1-summary"></html:span></html:div><html:div class="universal-pdf-reader-row"><html:label for="universal-pdf-reader-1-name">显示名称</html:label><html:input id="universal-pdf-reader-1-name" type="text" placeholder="可选，默认使用程序名"/></html:div><html:div class="universal-pdf-reader-row"><html:label for="universal-pdf-reader-1-command">程序路径</html:label><html:input id="universal-pdf-reader-1-command" type="text" placeholder="例如 C:\Program Files\SumatraPDF\SumatraPDF.exe"/><html:button id="universal-pdf-reader-1-browse" class="up-btn" type="button">浏览…</html:button></html:div><html:div class="universal-pdf-reader-row"><html:label for="universal-pdf-reader-1-args">启动参数</html:label><html:input id="universal-pdf-reader-1-args" type="text"/><html:span class="universal-pdf-reader-hint">@pdf = PDF 路径</html:span></html:div></html:div>
+            <html:div class="universal-pdf-reader-card"><html:div class="universal-pdf-reader-card-head"><html:strong>阅读器 2</html:strong><html:span id="universal-pdf-reader-2-summary"></html:span></html:div><html:div class="universal-pdf-reader-row"><html:label for="universal-pdf-reader-2-name">显示名称</html:label><html:input id="universal-pdf-reader-2-name" type="text" placeholder="可选，默认使用程序名"/></html:div><html:div class="universal-pdf-reader-row"><html:label for="universal-pdf-reader-2-command">程序路径</html:label><html:input id="universal-pdf-reader-2-command" type="text" placeholder="例如 C:\Program Files\Foxit\FoxitPDFEditor.exe"/><html:button id="universal-pdf-reader-2-browse" class="up-btn" type="button">浏览…</html:button></html:div><html:div class="universal-pdf-reader-row"><html:label for="universal-pdf-reader-2-args">启动参数</html:label><html:input id="universal-pdf-reader-2-args" type="text"/><html:span class="universal-pdf-reader-hint">@pdf = PDF 路径</html:span></html:div></html:div>
+            <html:div class="universal-pdf-reader-card"><html:div class="universal-pdf-reader-card-head"><html:strong>阅读器 3</html:strong><html:span id="universal-pdf-reader-3-summary"></html:span></html:div><html:div class="universal-pdf-reader-row"><html:label for="universal-pdf-reader-3-name">显示名称</html:label><html:input id="universal-pdf-reader-3-name" type="text" placeholder="可选，默认使用程序名"/></html:div><html:div class="universal-pdf-reader-row"><html:label for="universal-pdf-reader-3-command">程序路径</html:label><html:input id="universal-pdf-reader-3-command" type="text" placeholder="例如 F:\NeoRead\NeoRead.exe"/><html:button id="universal-pdf-reader-3-browse" class="up-btn" type="button">浏览…</html:button></html:div><html:div class="universal-pdf-reader-row"><html:label for="universal-pdf-reader-3-args">启动参数</html:label><html:input id="universal-pdf-reader-3-args" type="text"/><html:span class="universal-pdf-reader-hint">@pdf = PDF 路径</html:span></html:div></html:div>
+          </html:div>
+          <html:div class="universal-pdf-reader-actions"><html:span id="universal-pdf-reader-status" aria-live="polite"></html:span></html:div>
+        </html:section>
+      </html:div>
+    </html:div>
+
+    <html:div class="up-group">
+      <html:div class="up-group-head"><html:h3>文库与整理</html:h3><html:span>列、标签、去重、排序与编码</html:span></html:div>
+      <html:div class="up-grid">
+        <html:section class="up-card up-card-style up-span-2" id="up-sec-style">
+          <html:div class="up-card-head">
+            <html:div class="up-card-title"><html:h2>文库列与视图</html:h2><html:span class="up-badge">Style 功能</html:span></html:div>
+            <html:p class="up-card-desc">标题、期刊、评级、状态、视图组、分类计数与出版物；先导入 Style 设置再停用 Style 以避免重复列。</html:p>
+          </html:div>
+          <html:div class="up-style-top">
+            <html:label class="up-toggle"><html:input id="universal-style-enabled" type="checkbox"/><html:span>启用列与视图功能</html:span></html:label>
+            <html:label class="up-field"><html:span>标题翻译快捷键</html:span><html:input id="universal-style-title-shortcut" type="text"/></html:label>
+            <html:label class="up-field"><html:span>评级保存位置</html:span><html:select id="universal-style-rating-storage"><html:option value="extra">Extra（rate）</html:option><html:option value="tag">星标标签</html:option></html:select></html:label>
+          </html:div>
+          <html:div id="universal-style-features" class="up-feature-list"></html:div>
+          <html:div class="up-actions"><html:button id="universal-style-import" class="up-btn up-btn-primary" type="button">导入 Style 显示设置与进度</html:button><html:span id="universal-style-status" class="up-status" role="status"></html:span></html:div>
+        </html:section>
+
+        <html:section class="up-card up-card-library" id="up-sec-library">
+          <html:div class="up-card-head"><html:div class="up-card-title"><html:h2>主页与文献</html:h2></html:div><html:p class="up-card-desc">按需启用条目功能。</html:p></html:div>
+          <html:div class="up-toggle-grid">
+            <html:label class="up-toggle"><html:input id="universal-enable-remarks" type="checkbox"/><html:span>备注（列表列与右侧输入）</html:span></html:label>
+            <html:label class="up-toggle"><html:input id="universal-enable-paragraph" type="checkbox"/><html:span>突出作用（分类列）</html:span></html:label>
+            <html:label class="up-toggle"><html:input id="universal-enable-tags" type="checkbox"/><html:span>综述标签（按列显示次数）</html:span></html:label>
+            <html:label class="up-toggle"><html:input id="universal-enable-workflow-tags" type="checkbox"/><html:span>自动阅读标签（/unread → /reading）</html:span></html:label>
+            <html:label class="up-toggle"><html:input id="universal-enable-archive" type="checkbox"/><html:span>归档为已读（按钮与右键）</html:span></html:label>
+          </html:div>
+          <html:div class="universal-archive-row"><html:label for="universal-archive-collection">归档目标文件夹</html:label><html:select id="universal-archive-collection"></html:select><html:button id="universal-archive-collection-refresh" class="up-btn" type="button">刷新</html:button></html:div>
+          <html:div class="up-actions"><html:button id="universal-manage-categories" class="up-btn" type="button">管理突出作用分类…</html:button></html:div>
+          <html:p class="up-card-hint">归档先标记 /Done 再移动；选择“仅标记为已读”不改变文件夹。</html:p>
+        </html:section>
+
+        <html:section class="up-card up-card-dedupe" id="up-sec-dedupe">
+          <html:div class="up-card-head"><html:div class="up-card-title"><html:h2>自动去重</html:h2></html:div><html:p class="up-card-desc">仅检查新添加条目，使用 Zotero 原生合并。</html:p></html:div>
+          <html:label class="up-toggle"><html:input id="universal-dedupe-enabled" type="checkbox"/><html:span>检查新添加的文献（默认关闭）</html:span></html:label>
+          <html:div class="up-grid-2">
+            <html:label class="up-field up-field-wide"><html:span>处理重复条目的默认操作</html:span><html:select id="universal-dedupe-action"><html:option value="new">保留最新的：以新导入条目为主条目</html:option><html:option value="existing">保留已有的：以已有条目为主条目</html:option><html:option value="all">保留全部：不合并</html:option><html:option value="ask">始终询问：每次选择如何处理</html:option></html:select></html:label>
+            <html:label class="up-field up-field-wide"><html:span>同批多个候选时选择主条目</html:span><html:select id="universal-dedupe-master"><html:option value="oldest">最早添加的</html:option><html:option value="newest">最新添加的</html:option><html:option value="modified">最近修改的</html:option><html:option value="detailed">字段内容最详细的</html:option></html:select></html:label>
+          </html:div>
+          <html:p class="up-card-hint">避免与其他自动合并插件同时启用。</html:p>
+        </html:section>
+
+        <html:section class="up-card up-card-sort" id="up-sec-sort">
+          <html:div class="up-card-head"><html:div class="up-card-title"><html:h2>主视图排序</html:h2></html:div><html:p class="up-card-desc">最多三层；缺失值排在最后。暂停后恢复 Zotero 原生列点击排序。</html:p></html:div>
+          <html:label class="up-toggle up-toggle-sm"><html:input id="universal-sort-enabled" type="checkbox"/><html:span>启用自定义主视图排序</html:span></html:label>
+          <html:div id="universal-sort-rules" class="universal-sort-rules"></html:div>
+        </html:section>
+
+        <html:section class="up-card up-card-coding" id="up-sec-coding">
+          <html:div class="up-card-head"><html:div class="up-card-title"><html:h2>文献编码项目</html:h2></html:div><html:p class="up-card-desc">英文别称作为编码前缀，例如 DBC。</html:p></html:div>
+          <html:div class="universal-coding-project-header"><html:span>项目名称</html:span><html:span>英文别称</html:span><html:span></html:span></html:div>
+          <html:div id="universal-coding-projects" class="universal-coding-projects"></html:div>
+          <html:div class="up-actions"><html:button id="universal-add-coding-project" class="up-btn" type="button">新建编码项目</html:button><html:span id="universal-coding-status" class="up-status" aria-live="polite"></html:span></html:div>
+        </html:section>
+      </html:div>
+    </html:div>
+
+    <html:div class="up-group">
+      <html:div class="up-group-head"><html:h3>同步与配置</html:h3><html:span>外观、宠物与非敏感配置同步</html:span></html:div>
+      <html:div class="up-grid">
+        <html:section class="up-card up-span-2" id="up-sec-theme">
+          <html:div class="up-card-head">
+            <html:div class="up-card-title"><html:h2>液态玻璃主题与科研宠物</html:h2><html:span class="up-badge">零卡顿 GPU 合成</html:span></html:div>
+            <html:p class="up-card-desc">在左侧分类栏顶部提供一键开关及浅色/暗色双图标；列表行与 PDF 画布零模糊过滤，窗口失焦自动暂停微动效；宠物以零扫描内存增量统计今日与累计阅读工作量。</html:p>
+          </html:div>
+          <html:div class="up-toggle-grid">
+            <html:label class="up-toggle"><html:input id="universal-theme-enabled" type="checkbox"/><html:span>启用液态玻璃主题</html:span></html:label>
+            <html:label class="up-toggle"><html:input id="universal-theme-motion" type="checkbox"/><html:span>启用动态微交互特效</html:span></html:label>
+            <html:label class="up-toggle"><html:input id="universal-pet-enabled" type="checkbox"/><html:span>显示 Zotero 科研宠物（左侧栏底部）</html:span></html:label>
+          </html:div>
+          <html:div class="up-grid-3">
+            <html:label class="up-field"><html:span>主题外观</html:span><html:select id="universal-theme-mode"><html:option value="dark">暗色液态玻璃（深空冰曜蓝）</html:option><html:option value="light">浅色液态玻璃（冰透雪晶蓝）</html:option></html:select></html:label>
+            <html:label class="up-field"><html:span>宠物形象</html:span><html:select id="universal-pet-species"><html:option value="owl">学者猫头鹰</html:option><html:option value="cat">科研橘猫</html:option><html:option value="orb">液态星灵</html:option></html:select></html:label>
+            <html:label class="up-field"><html:span>每日阅读目标时长</html:span><html:select id="universal-pet-goal"><html:option value="30">30 分钟</html:option><html:option value="45">45 分钟</html:option><html:option value="60">60 分钟（推荐）</html:option><html:option value="90">90 分钟</html:option><html:option value="120">120 分钟</html:option></html:select></html:label>
+          </html:div>
+        </html:section>
+        <html:section class="up-card up-span-2" id="up-sec-toolbar">
+          <html:div class="up-card-head"><html:div class="up-card-title"><html:h2>主工具栏按钮显示</html:h2></html:div><html:p class="up-card-desc">取消勾选即可隐藏不常用的工具栏图标，减少主界面拥挤（右键菜单入口不受影响）。</html:p></html:div>
+          <html:div id="universal-toolbar-buttons" class="up-toggle-grid"></html:div>
+        </html:section>
+        <html:section class="up-card up-card-menus" id="universal-context-menu-manager">
+          <html:div class="up-card-head"><html:div class="up-card-title"><html:h2>右键菜单管理</html:h2></html:div><html:p class="up-card-desc">按场景勾选菜单显示；不修改其他插件设置。</html:p></html:div>
+          <html:label class="up-toggle"><html:input id="universal-enable-context-menus" type="checkbox"/><html:span>启用右键菜单管理</html:span></html:label>
+          <html:div class="up-actions"><html:button id="universal-context-menu-open" class="universal-secondary-button up-btn" type="button">打开右键菜单管理…</html:button></html:div>
+        </html:section>
+        <html:section class="up-card up-card-sync" id="up-sec-sync">
+          <html:div class="up-card-head"><html:div class="up-card-title"><html:h2>跨设备同步</html:h2></html:div><html:p class="up-card-desc">保存到“我的文库”隐藏配置笔记并随 Zotero 同步；不含路径、账号或密钥。</html:p></html:div>
+          <html:div class="universal-sync-actions"><html:button id="universal-sync-save" class="up-btn up-btn-primary" type="button">同步到文库</html:button><html:button id="universal-sync-load" class="up-btn" type="button">从文库恢复</html:button><html:span id="universal-sync-status" class="up-status" aria-live="polite"></html:span></html:div>
+        </html:section>
+      </html:div>
+    </html:div>
+    <html:p class="universal-note">路径、账号与密钥仅保存在本机。</html:p>
+    </html:div>
+    </html:div>
+    <html:div id="universal-prompt-modal" class="up-prompt-modal-backdrop" hidden="hidden">
+      <html:div class="up-prompt-modal" role="dialog" aria-modal="true" aria-labelledby="universal-prompt-modal-title">
+        <html:div class="up-prompt-modal-head">
+          <html:div>
+            <html:h3 id="universal-prompt-modal-title">编辑提示词</html:h3>
+            <html:p id="universal-prompt-modal-scope" class="up-card-desc"></html:p>
+          </html:div>
+          <html:button id="universal-prompt-modal-close" class="up-btn up-btn-ghost" type="button" aria-label="关闭">×</html:button>
+        </html:div>
+        <html:label class="up-field"><html:span>提示词名称</html:span><html:input id="universal-prompt-modal-label" type="text" maxlength="60" placeholder="例如：总结本文内容"/></html:label>
+        <html:label class="up-field"><html:span>提示词内容</html:span><html:textarea id="universal-prompt-modal-text" rows="12" spellcheck="false" placeholder="输入发送给 AI 的完整提示词…"></html:textarea></html:label>
+        <html:div class="up-prompt-modal-actions">
+          <html:span id="universal-assistant-prompt-modal-status" class="up-status" role="status"></html:span>
+          <html:button id="universal-prompt-modal-cancel" class="up-btn" type="button">取消</html:button>
+          <html:button id="universal-prompt-modal-save" class="up-btn up-btn-primary" type="button">保存提示词</html:button>
+        </html:div>
+      </html:div>
+    </html:div>
+  </html:main>
+</vbox>

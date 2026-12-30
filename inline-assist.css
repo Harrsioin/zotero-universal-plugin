@@ -1,0 +1,70 @@
+/* 万能插件：PDF 选区提问面板 + 笔记编辑器行内写作工具栏（注入阅读器/笔记 iframe 文档） */
+.upra-select-actions { display:inline-flex; gap:4px; align-items:center; margin-left:4px; }
+.upra-select-btn { height:24px; padding:0 8px; border:1px solid #8884; border-radius:6px; background:#ffffffd9; color:#1f2937; font:12px/1 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; cursor:pointer; white-space:nowrap; }
+.upra-select-btn:hover { border-color:#4f8ad8; color:#2f6fbf; }
+
+.upra-ia-panel, .upra-niw-panel, .upra-niw-toolbar {
+  position:fixed; z-index:2147483000; box-sizing:border-box;
+  font:12.5px/1.55 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  color:#22252a; background:#fbfbfa; border:1px solid #8883; border-radius:12px;
+  box-shadow:0 8px 28px #0000002e;
+}
+.upra-ia-panel, .upra-niw-panel { width:380px; max-width:calc(100vw - 16px); max-height:calc(100vh - 24px); display:flex; flex-direction:column; overflow:hidden; }
+.upra-ia-head { display:flex; align-items:center; gap:6px; padding:7px 10px 5px; font-weight:600; font-size:12px; border-bottom:1px solid #8882; }
+.upra-ia-head span.upra-ia-title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.upra-ia-head button, .upra-niw-head button { flex:0 0 auto; width:22px; height:22px; padding:0; border:0; border-radius:6px; background:transparent; color:#6b7280; font-size:15px; line-height:1; cursor:pointer; }
+.upra-ia-head button:hover, .upra-niw-head button:hover { background:#8882; color:inherit; }
+.upra-ia-quote { margin:6px 10px 0; padding:5px 8px; max-height:66px; overflow-y:auto; border-left:3px solid #4f8ad8; border-radius:0 6px 6px 0; background:#8881; color:#5b6470; font-size:11.5px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.upra-ia-quick { display:flex; flex-wrap:wrap; gap:5px; padding:7px 10px 0; }
+.upra-ia-quick button, .upra-niw-btn { height:24px; padding:0 9px; border:1px solid #8884; border-radius:999px; background:#fff; color:#374151; font:inherit; font-size:11.5px; cursor:pointer; }
+.upra-ia-quick button:hover, .upra-niw-btn:hover { border-color:#4f8ad8; color:#2f6fbf; }
+.upra-ia-input-row { display:flex; gap:6px; padding:7px 10px 0; align-items:flex-end; }
+.upra-ia-input-row textarea, .upra-niw-input { flex:1; min-width:0; height:48px; max-height:120px; resize:vertical; padding:6px 8px; border:1px solid #8883; border-radius:9px; background:#fff; color:inherit; font:inherit; font-size:12px; line-height:1.5; outline:none; box-sizing:border-box; user-select:text; }
+.upra-ia-input-row textarea:focus, .upra-niw-input:focus { border-color:#4f8ad8; }
+.upra-ia-send { flex:0 0 auto; width:30px; height:30px; padding:0; border:0; border-radius:50%; background:#5b8fd9; color:#fff; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+.upra-ia-send.upra-stop { background:#d9534f; font-size:11px; }
+.upra-ia-send:disabled { opacity:.5; cursor:default; }
+.upra-ia-status { padding:4px 10px 0; min-height:0; font-size:11px; color:#6b7280; white-space:pre-wrap; }
+.upra-ia-status:empty { display:none; }
+.upra-ia-status[data-kind="error"] { color:#c0392b; }
+.upra-ia-answer, .upra-niw-answer { margin:6px 10px 0; padding:7px 9px; max-height:220px; overflow-y:auto; border:1px solid #8882; border-radius:9px; background:#fff; font-size:12.5px; line-height:1.6; user-select:text; overflow-wrap:anywhere; }
+.upra-ia-answer[hidden], .upra-niw-answer[hidden] { display:none; }
+.upra-ia-answer p, .upra-niw-answer p { margin:0 0 6px; }
+.upra-ia-answer p:last-child, .upra-niw-answer p:last-child { margin-bottom:0; }
+.upra-ia-answer h3, .upra-ia-answer h4, .upra-niw-answer h3, .upra-niw-answer h4 { margin:6px 0 3px; font-size:13px; }
+.upra-ia-answer pre, .upra-niw-answer pre { margin:4px 0; padding:6px 8px; border-radius:6px; background:#23272e; color:#eef1f5; overflow-x:auto; }
+.upra-ia-answer code, .upra-niw-answer code { font-family:ui-monospace,Consolas,monospace; font-size:11.5px; }
+.upra-ia-answer ul, .upra-ia-answer ol, .upra-niw-answer ul, .upra-niw-answer ol { margin:3px 0; padding-left:18px; }
+.upra-ia-answer table, .upra-niw-answer table { border-collapse:collapse; font-size:11.5px; }
+.upra-ia-answer th, .upra-ia-answer td, .upra-niw-answer th, .upra-niw-answer td { border:1px solid #8884; padding:3px 6px; }
+.upra-ia-actions, .upra-niw-actions { display:flex; flex-wrap:wrap; gap:6px; padding:7px 10px 9px; }
+.upra-ia-actions[hidden], .upra-niw-actions[hidden] { display:none; }
+.upra-ia-actions .upra-ia-btn, .upra-niw-actions .upra-niw-btn { height:26px; padding:0 10px; border:1px solid #8884; border-radius:8px; background:#fff; color:#374151; font:inherit; font-size:11.5px; cursor:pointer; }
+.upra-ia-actions .upra-ia-btn.upra-primary, .upra-niw-actions .upra-niw-btn.upra-primary { border-color:#4f8ad8; background:#4f8ad8; color:#fff; }
+.upra-ia-btn:hover, .upra-niw-btn:hover { filter:brightness(.97); }
+
+.upra-niw-toolbar { display:flex; align-items:center; gap:3px; padding:3px; border-radius:9px; }
+.upra-niw-toolbar[hidden] { display:none; }
+.upra-niw-toolbar button { height:24px; padding:0 8px; border:0; border-radius:6px; background:transparent; color:#374151; font:inherit; font-size:11.5px; cursor:pointer; white-space:nowrap; }
+.upra-niw-toolbar button:hover { background:#8882; }
+.upra-niw-head { display:flex; align-items:center; gap:6px; padding:7px 10px 5px; font-size:12px; font-weight:600; border-bottom:1px solid #8882; }
+.upra-niw-head span.upra-niw-title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.upra-niw-quote { margin:6px 10px 0; padding:4px 8px; max-height:56px; overflow-y:auto; border-left:3px solid #4f8ad8; border-radius:0 6px 6px 0; background:#8881; color:#5b6470; font-size:11.5px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.upra-niw-ask { display:flex; gap:6px; padding:7px 10px 0; align-items:flex-end; }
+.upra-niw-ask[hidden] { display:none; }
+.upra-live-caret::after { content:"▍"; margin-left:1px; color:#4f8ad8; animation:upra-ia-blink 1s steps(2, start) infinite; }
+@keyframes upra-ia-blink { to { visibility:hidden; } }
+@media (prefers-color-scheme: dark) {
+  .upra-ia-panel, .upra-niw-panel, .upra-niw-toolbar { background:#25272b; color:#e9eaec; border-color:#ffffff26; box-shadow:0 8px 28px #00000080; }
+  .upra-select-btn { background:#303338; color:#e5e7eb; border-color:#ffffff2e; }
+  .upra-ia-quote, .upra-niw-quote { color:#9fa6b1; background:#ffffff12; }
+  .upra-ia-quick button, .upra-niw-btn, .upra-ia-actions .upra-ia-btn, .upra-niw-actions .upra-niw-btn { background:#303338; color:#e5e7eb; border-color:#ffffff2e; }
+  .upra-ia-actions .upra-ia-btn.upra-primary, .upra-niw-actions .upra-niw-btn.upra-primary { background:#4f8ad8; color:#fff; }
+  .upra-ia-input-row textarea, .upra-niw-input, .upra-ia-answer, .upra-niw-answer { background:#303338; color:#e9eaec; border-color:#ffffff24; }
+  .upra-niw-toolbar button { color:#e5e7eb; }
+  .upra-ia-head button, .upra-niw-head button { color:#aab0ba; }
+}
+
+.upra-ia-panel[hidden], .upra-niw-panel[hidden], .upra-niw-toolbar[hidden] { display:none !important; }
+.upra-ia-panel [hidden], .upra-niw-panel [hidden], .upra-select-actions [hidden] { display:none !important; }
+.upra-niw-answer { white-space:pre-wrap; }

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<?xml-stylesheet href="category-manager.css" type="text/css"?>
+<window id="universal-plugin-category-manager"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        title="管理突出作用分类"
+        width="720" height="560"
+        persist="width height screenX screenY">
+  <script src="category-manager.js" type="application/javascript"/>
+  <html:main class="category-shell">
+    <html:header>
+      <html:div><html:h1>管理突出作用分类</html:h1><html:p>直接修改分类名称和颜色，或添加、删除分类。</html:p></html:div>
+      <html:button id="category-close" class="category-button" type="button">关闭</html:button>
+    </html:header>
+    <html:div class="category-notice">删除分类不会删除条目已有的突出作用数据；这些数据会显示为未定义分类，直到重新选择或清除。</html:div>
+    <html:div class="category-head"><html:span>分类名称</html:span><html:span>颜色</html:span><html:span>操作</html:span></html:div>
+    <html:div id="category-list" class="category-list"></html:div>
+    <html:p id="category-empty" class="category-empty" hidden="hidden">暂无分类，请点击下方“添加分类”。</html:p>
+    <html:footer>
+      <html:button id="category-add" class="category-button" type="button">添加分类</html:button>
+      <html:span id="category-status" aria-live="polite"></html:span>
+      <html:button id="category-save" class="category-button category-primary" type="button">保存</html:button>
+    </html:footer>
+  </html:main>
+</window>

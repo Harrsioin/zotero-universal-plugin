@@ -1,0 +1,18 @@
+{
+  "manifest_version": 2,
+  "name": "万能插件",
+  "version": "1.0.1",
+  "description": "在 Zotero 中维护备注、论文段落和文献标签，归档已读文献并可选目标文件夹，按标签与颜色汇总文件夹批注（支持全类型批注、搜索与 Markdown 导出），支持批量清理标签与笔记、三个外部 PDF 阅读器快捷图标、按自定义目录与模板生成 Obsidian 文献笔记（支持覆写确认与安全备份）、多协议 AI 接口（OpenAI 兼容、Anthropic、Gemini、Ollama）与流式对话/思考过程、本地工具 Agent（含分类列举、Obsidian 读写、权限确认与撤销）、PDF 选区提问与笔记行内写作、对照阅读器（逐页/全文翻译、8色合并高亮、中文附录与居中表头、原生目录保护）、文库列与视图组、自动去重（含中文短标题）、可暂停自定义排序、工具栏与右键菜单管理及跨设备非敏感配置同步。",
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  },
+  "applications": {
+    "zotero": {
+      "id": "remarks-column@codex.local",
+      "update_url": "https://example.invalid/zotero-remarks-column/update.json",
+      "strict_min_version": "7.0",
+      "strict_max_version": "10.*"
+    }
+  }
+}

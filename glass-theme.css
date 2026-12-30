@@ -1,0 +1,1228 @@
+/* 万能插件 · 冰曜蓝液态玻璃主题（暗色深空蓝 / 浅色雪晶雾）与科研宠物样式
+ * 性能铁律（自动化测试强校验）：
+ * 1. 绝不对虚拟滚动列表行（.row / #zotero-items-tree / #zotero-collections-tree 的行节点）使用 backdrop-filter；
+ * 2. 绝不对 PDF 画布（.page / .canvasWrapper / #viewer）施加模糊或滤镜；
+ * 3. 动态特效仅使用 GPU 合成属性（transform / opacity），窗口失焦或 prefers-reduced-motion 自动暂停。
+ */
+
+/* ==========================================================================
+   一、左侧红线工具栏控件（主题开关 + 浅色/暗色双图标）—— 主题关闭时也精致可用
+   ========================================================================== */
+
+#up-glass-toolbar-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-inline: 5px 4px;
+  padding: 2px 4px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  vertical-align: middle;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#up-glass-toolbar-controls .up-glass-tb-sep {
+  width: 1px;
+  height: 13px;
+  margin-inline: 1px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  flex: 0 0 auto;
+}
+
+#up-glass-toolbar-controls .up-glass-tb-btn {
+  appearance: none;
+  -moz-appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fill-secondary, #52525b);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 160ms ease,
+              color 160ms ease,
+              border-color 160ms ease,
+              box-shadow 180ms ease;
+}
+
+#up-glass-toolbar-controls .up-glass-tb-btn svg {
+  width: 13.5px;
+  height: 13.5px;
+  display: block;
+  pointer-events: none;
+}
+
+#up-glass-toolbar-controls .up-glass-tb-btn:hover {
+  color: var(--fill-primary, #18181b);
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  transform: translateY(-0.5px);
+}
+
+#up-glass-toolbar-controls .up-glass-tb-btn:active {
+  transform: scale(0.92);
+}
+
+#up-glass-toolbar-controls .up-glass-tb-btn:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 1px;
+}
+
+#up-glass-toolbar-controls .up-glass-tb-btn[aria-pressed="true"] {
+  background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.44);
+}
+
+#up-glass-toolbar-controls .up-glass-tb-btn[data-action="toggle-theme"][aria-pressed="true"] {
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.24), rgba(37, 99, 235, 0.34));
+  color: #60a5fa;
+  border-color: rgba(147, 197, 253, 0.48);
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+:root[data-up-glass-theme="dark"] #up-glass-toolbar-controls {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(203, 222, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(2, 6, 23, 0.30);
+}
+
+:root[data-up-glass-theme="dark"] #up-glass-toolbar-controls .up-glass-tb-btn {
+  color: rgba(226, 232, 240, 0.76);
+}
+
+:root[data-up-glass-theme="dark"] #up-glass-toolbar-controls .up-glass-tb-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.13);
+}
+
+:root[data-up-glass-theme="light"] #up-glass-toolbar-controls {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(255, 255, 255, 0.90);
+  box-shadow: 0 2px 10px rgba(30, 64, 175, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+:root[data-up-glass-theme="light"] #up-glass-toolbar-controls .up-glass-tb-btn[data-action="toggle-theme"][aria-pressed="true"] {
+  color: #2563eb;
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.20), rgba(37, 99, 235, 0.22));
+  border-color: rgba(59, 130, 246, 0.34);
+}
+
+/* ==========================================================================
+   二、液态玻璃令牌 —— 暗色深空冰曜蓝（Obsidian Sapphire Liquid Glass）
+   ========================================================================== */
+
+:root[data-up-glass-theme="dark"] {
+  color-scheme: dark;
+  --up-glass-bg-base: #0a0e17;
+  --up-glass-aurora:
+    radial-gradient(ellipse 58% 52% at 8% 10%, rgba(56, 130, 246, 0.34) 0%, rgba(37, 99, 235, 0.12) 46%, transparent 74%),
+    radial-gradient(ellipse 62% 58% at 92% 16%, rgba(56, 189, 248, 0.26) 0%, rgba(59, 130, 246, 0.10) 46%, transparent 72%),
+    radial-gradient(ellipse 56% 52% at 82% 88%, rgba(129, 140, 248, 0.28) 0%, transparent 72%),
+    radial-gradient(ellipse 54% 52% at 16% 90%, rgba(45, 212, 191, 0.20) 0%, transparent 72%),
+    linear-gradient(148deg, #0d1320 0%, #0a0e17 50%, #0f1422 100%);
+  --up-glass-card-bg:
+    linear-gradient(148deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.022) 44%, rgba(148, 197, 255, 0.045) 100%),
+    rgba(17, 23, 36, 0.58);
+  --up-glass-surface: rgba(20, 27, 42, 0.60);
+  --up-glass-surface-strong: rgba(18, 24, 38, 0.76);
+  --up-glass-surface-elevated: rgba(30, 41, 62, 0.76);
+  --up-glass-surface-hover: rgba(148, 197, 255, 0.10);
+  --up-glass-surface-active: linear-gradient(135deg, rgba(59, 130, 246, 0.28) 0%, rgba(99, 102, 241, 0.20) 100%);
+  --up-glass-row-even: transparent;
+  --up-glass-row-odd: rgba(148, 197, 255, 0.038);
+  --up-glass-border: rgba(203, 222, 255, 0.15);
+  --up-glass-border-soft: rgba(203, 222, 255, 0.09);
+  --up-glass-border-strong: rgba(203, 222, 255, 0.24);
+  --up-glass-highlight:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 1px 0 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --up-glass-shadow: 0 12px 34px rgba(2, 6, 23, 0.48);
+  --up-glass-accent: #3b82f6;
+  --up-glass-accent-bright: #60a5fa;
+  --up-glass-accent-soft: rgba(59, 130, 246, 0.20);
+  --up-glass-accent-glow: rgba(59, 130, 246, 0.36);
+  --up-glass-text: #f1f5f9;
+  --up-glass-text-muted: #94a3b8;
+  --up-glass-text-dim: #64748b;
+  --up-glass-input-bg: rgba(9, 14, 24, 0.46);
+  --up-glass-pill-bg: rgba(255, 255, 255, 0.075);
+
+  --material-background: rgba(17, 23, 36, 0.64);
+  --material-sidepane: rgba(19, 25, 39, 0.58);
+  --material-toolbar: rgba(18, 24, 38, 0.64);
+  --material-tabbar: rgba(14, 19, 30, 0.54);
+  --material-pane: rgba(18, 24, 38, 0.60);
+  --material-text: #f1f5f9;
+  --material-border: rgba(203, 222, 255, 0.13);
+  --material-panedivider: rgba(203, 222, 255, 0.11);
+  --material-mix-quinary: rgba(148, 197, 255, 0.05);
+  --color-background: #0f1624;
+  --color-sidepane: rgba(19, 25, 39, 0.62);
+  --color-toolbar: rgba(18, 24, 38, 0.66);
+  --color-tabbar: rgba(14, 19, 30, 0.54);
+  --color-panedivider: rgba(203, 222, 255, 0.11);
+  --color-border50: rgba(203, 222, 255, 0.13);
+  --fill-primary: #f1f5f9;
+  --fill-secondary: #94a3b8;
+  --fill-tertiary: #64748b;
+  --fill-quarternary: rgba(148, 197, 255, 0.16);
+  --fill-quinary: rgba(148, 197, 255, 0.08);
+  --accent-blue: #60a5fa;
+  --accent-blue50: rgba(96, 165, 250, 0.45);
+  --accent-blue20: rgba(96, 165, 250, 0.20);
+}
+
+/* ==========================================================================
+   三、液态玻璃令牌 —— 浅色冰透雪晶蓝（Crystal Frost Liquid Glass）
+   ========================================================================== */
+
+:root[data-up-glass-theme="light"] {
+  color-scheme: light;
+  --up-glass-bg-base: #e6eef9;
+  --up-glass-aurora:
+    radial-gradient(ellipse 62% 54% at 10% 8%, rgba(125, 194, 255, 0.46) 0%, rgba(186, 224, 255, 0.18) 46%, transparent 74%),
+    radial-gradient(ellipse 64% 58% at 92% 14%, rgba(165, 180, 252, 0.42) 0%, rgba(199, 210, 254, 0.16) 46%, transparent 74%),
+    radial-gradient(ellipse 56% 52% at 84% 88%, rgba(125, 211, 252, 0.36) 0%, transparent 72%),
+    radial-gradient(ellipse 54% 52% at 14% 90%, rgba(153, 230, 236, 0.34) 0%, transparent 72%),
+    linear-gradient(148deg, #eff5fc 0%, #e6eef9 50%, #edf1fb 100%);
+  --up-glass-card-bg:
+    linear-gradient(148deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.50) 46%, rgba(244, 249, 255, 0.70) 100%),
+    rgba(255, 255, 255, 0.56);
+  --up-glass-surface: rgba(255, 255, 255, 0.60);
+  --up-glass-surface-strong: rgba(255, 255, 255, 0.72);
+  --up-glass-surface-elevated: rgba(255, 255, 255, 0.86);
+  --up-glass-surface-hover: rgba(37, 99, 235, 0.065);
+  --up-glass-surface-active: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(99, 102, 241, 0.10) 100%);
+  --up-glass-row-even: transparent;
+  --up-glass-row-odd: rgba(30, 64, 175, 0.028);
+  --up-glass-border: rgba(255, 255, 255, 0.88);
+  --up-glass-border-soft: rgba(15, 23, 42, 0.085);
+  --up-glass-border-strong: rgba(255, 255, 255, 0.96);
+  --up-glass-highlight:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 1px 0 0 rgba(255, 255, 255, 0.74),
+    inset 0 -1px 0 rgba(30, 64, 175, 0.045);
+  --up-glass-shadow: 0 10px 30px rgba(30, 64, 175, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --up-glass-accent: #2563eb;
+  --up-glass-accent-bright: #3b82f6;
+  --up-glass-accent-soft: rgba(37, 99, 235, 0.12);
+  --up-glass-accent-glow: rgba(37, 99, 235, 0.24);
+  --up-glass-text: #0f172a;
+  --up-glass-text-muted: #475569;
+  --up-glass-text-dim: #64748b;
+  --up-glass-input-bg: rgba(255, 255, 255, 0.66);
+  --up-glass-pill-bg: rgba(255, 255, 255, 0.64);
+
+  --material-background: rgba(255, 255, 255, 0.66);
+  --material-sidepane: rgba(255, 255, 255, 0.56);
+  --material-toolbar: rgba(255, 255, 255, 0.60);
+  --material-tabbar: rgba(255, 255, 255, 0.46);
+  --material-pane: rgba(255, 255, 255, 0.62);
+  --material-text: #0f172a;
+  --material-border: rgba(15, 23, 42, 0.09);
+  --material-panedivider: rgba(15, 23, 42, 0.08);
+  --material-mix-quinary: rgba(30, 64, 175, 0.032);
+  --color-background: #edf3fc;
+  --color-sidepane: rgba(255, 255, 255, 0.58);
+  --color-toolbar: rgba(255, 255, 255, 0.62);
+  --color-tabbar: rgba(255, 255, 255, 0.46);
+  --color-panedivider: rgba(15, 23, 42, 0.08);
+  --color-border50: rgba(15, 23, 42, 0.09);
+  --fill-primary: #0f172a;
+  --fill-secondary: #475569;
+  --fill-tertiary: #64748b;
+  --fill-quarternary: rgba(15, 23, 42, 0.11);
+  --fill-quinary: rgba(15, 23, 42, 0.05);
+  --accent-blue: #2563eb;
+  --accent-blue50: rgba(37, 99, 235, 0.40);
+  --accent-blue20: rgba(37, 99, 235, 0.13);
+}
+
+/* ==========================================================================
+   四、全局极光底布与悬浮圆角液态玻璃群岛架构
+   ========================================================================== */
+
+:root[data-up-glass-theme],
+:root[data-up-glass-theme] body,
+:root[data-up-glass-theme] #zotero-pane-stack,
+:root[data-up-glass-theme] #zotero-pane,
+:root[data-up-glass-theme] #zotero-view-tabbox {
+  background: var(--up-glass-aurora) !important;
+  color: var(--up-glass-text);
+}
+
+/* 顶部标题栏 / 菜单栏 / 标签栏透明融入极光 */
+:root[data-up-glass-theme] #titlebar,
+:root[data-up-glass-theme] #zotero-title-bar,
+:root[data-up-glass-theme] #toolbar-menubar,
+:root[data-up-glass-theme] #main-menubar,
+:root[data-up-glass-theme] #zotero-tabs-wrapper,
+:root[data-up-glass-theme] #zotero-tab-toolbar,
+:root[data-up-glass-theme] #zotero-tab-bar,
+:root[data-up-glass-theme] .zotero-tabs,
+:root[data-up-glass-theme] .tabs-container,
+:root[data-up-glass-theme] .tabs,
+:root[data-up-glass-theme] .tab-bar,
+:root[data-up-glass-theme] #zotero-tab-cover,
+:root[data-up-glass-theme] .titlebar-buttonbox-container {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--up-glass-text);
+}
+
+:root[data-up-glass-theme] #zotero-title-bar,
+:root[data-up-glass-theme] #zotero-tab-toolbar {
+  padding-inline: 6px;
+}
+
+/* 顶部标签胶囊：克制雅致的磨砂冰透药丸（不再用厚重亮橙色块） */
+:root[data-up-glass-theme] .tab,
+:root[data-up-glass-theme] .zotero-tabs .tab {
+  margin: 3px 3px 4px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--up-glass-border-soft) !important;
+  background: var(--up-glass-pill-bg) !important;
+  color: var(--up-glass-text-muted) !important;
+  box-shadow: var(--up-glass-highlight) !important;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 160ms ease,
+              border-color 160ms ease,
+              box-shadow 180ms ease;
+}
+
+:root[data-up-glass-theme] .tab:hover,
+:root[data-up-glass-theme] .zotero-tabs .tab:hover {
+  background: var(--up-glass-surface-hover) !important;
+  color: var(--up-glass-text) !important;
+}
+
+:root[data-up-glass-theme="dark"] .tab.selected,
+:root[data-up-glass-theme="dark"] .zotero-tabs .tab.selected {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.34) 0%, rgba(99, 102, 241, 0.26) 100%) !important;
+  color: #f8fafc !important;
+  border-color: rgba(147, 197, 253, 0.44) !important;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+}
+
+:root[data-up-glass-theme="light"] .tab.selected,
+:root[data-up-glass-theme="light"] .zotero-tabs .tab.selected {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(239, 246, 255, 0.88) 100%) !important;
+  color: #1d4ed8 !important;
+  border-color: rgba(59, 130, 246, 0.32) !important;
+  box-shadow: 0 3px 12px rgba(37, 99, 235, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+}
+
+/* 三大核心悬浮圆角玻璃卡片 */
+:root[data-up-glass-theme] #zotero-collections-pane,
+:root[data-up-glass-theme] #zotero-items-pane,
+:root[data-up-glass-theme] #zotero-item-pane {
+  margin: 4px 4px 8px !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--up-glass-border) !important;
+  background: var(--up-glass-card-bg) !important;
+  box-shadow: var(--up-glass-highlight), var(--up-glass-shadow) !important;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+}
+
+:root[data-up-glass-theme] #zotero-collections-pane {
+  margin-left: 8px !important;
+  backdrop-filter: blur(18px) saturate(165%);
+}
+
+:root[data-up-glass-theme] #zotero-items-pane {
+  backdrop-filter: blur(16px) saturate(155%);
+}
+
+:root[data-up-glass-theme] #zotero-item-pane {
+  margin-right: 8px !important;
+  backdrop-filter: blur(18px) saturate(165%);
+}
+
+:root[data-up-glass-theme] splitter,
+:root[data-up-glass-theme] #zotero-collections-splitter,
+:root[data-up-glass-theme] #zotero-items-splitter,
+:root[data-up-glass-theme] #zotero-tag-selector-splitter {
+  background: transparent !important;
+  border-color: transparent !important;
+  min-width: 4px;
+}
+
+:root[data-up-glass-theme] #zotero-collections-toolbar,
+:root[data-up-glass-theme] #zotero-items-toolbar,
+:root[data-up-glass-theme] #zotero-toolbar {
+  background: color-mix(in srgb, var(--up-glass-surface) 58%, transparent) !important;
+  border-bottom: 1px solid var(--up-glass-border-soft) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: var(--up-glass-text);
+}
+
+/* ==========================================================================
+   五、文献列表、分类树与搜索框精细适配（解决双边框，零模糊高速滚动）
+   ========================================================================== */
+
+:root[data-up-glass-theme] #zotero-collections-tree,
+:root[data-up-glass-theme] #zotero-items-tree,
+:root[data-up-glass-theme] #zotero-tag-selector-container,
+:root[data-up-glass-theme] #zotero-tag-selector,
+:root[data-up-glass-theme] #zotero-item-pane-content,
+:root[data-up-glass-theme] .virtualized-table,
+:root[data-up-glass-theme] .virtualized-table-body,
+:root[data-up-glass-theme] .virtualized-table .table-body {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--up-glass-text) !important;
+}
+
+:root[data-up-glass-theme] .virtualized-table-header,
+:root[data-up-glass-theme] #zotero-items-tree .virtualized-table-header {
+  background: color-mix(in srgb, var(--up-glass-surface-elevated) 50%, transparent) !important;
+  border-bottom: 1px solid var(--up-glass-border-soft) !important;
+  color: var(--up-glass-text-muted) !important;
+}
+
+/* 虚拟列表行：纯轻量 rgba，严禁 backdrop-filter */
+:root[data-up-glass-theme] #zotero-items-tree .row,
+:root[data-up-glass-theme] #zotero-items-tree .row.even,
+:root[data-up-glass-theme] #zotero-collections-tree .row,
+:root[data-up-glass-theme] .virtualized-table .row,
+:root[data-up-glass-theme] .virtualized-table .row.even {
+  background: var(--up-glass-row-even) !important;
+  background-color: var(--up-glass-row-even) !important;
+  background-image: none !important;
+  color: var(--up-glass-text) !important;
+  border-radius: 8px;
+  transition: background-color 130ms ease;
+}
+
+:root[data-up-glass-theme] #zotero-items-tree .row.odd,
+:root[data-up-glass-theme] .virtualized-table .row.odd,
+:root[data-up-glass-theme] #zotero-items-tree .row:not(.even):not(.selected):nth-child(even) {
+  background: var(--up-glass-row-odd) !important;
+  background-color: var(--up-glass-row-odd) !important;
+  background-image: none !important;
+}
+
+:root[data-up-glass-theme] #zotero-items-tree .row .cell,
+:root[data-up-glass-theme] #zotero-collections-tree .row .cell,
+:root[data-up-glass-theme] .virtualized-table .row .cell {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+:root[data-up-glass-theme] #zotero-collections-tree .row:hover,
+:root[data-up-glass-theme] #zotero-items-tree .row:hover,
+:root[data-up-glass-theme] .virtualized-table .row:hover {
+  background: var(--up-glass-surface-hover) !important;
+  background-color: var(--up-glass-surface-hover) !important;
+}
+
+:root[data-up-glass-theme] #zotero-collections-tree .row.selected,
+:root[data-up-glass-theme] #zotero-items-tree .row.selected,
+:root[data-up-glass-theme] .virtualized-table .row.selected {
+  background: var(--up-glass-surface-active) !important;
+  border-radius: 9px !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--up-glass-accent) 30%, transparent),
+              inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+:root[data-up-glass-theme="dark"] #zotero-collections-tree .row.selected,
+:root[data-up-glass-theme="dark"] #zotero-items-tree .row.selected,
+:root[data-up-glass-theme="dark"] .virtualized-table .row.selected {
+  color: #ffffff !important;
+}
+
+/* 修复浅色液态玻璃选中行中状态徽章（.upl-status）白字浅底看不清的细节 */
+:root[data-up-glass-theme="light"] #zotero-items-tree .row.selected .upl-status,
+:root[data-up-glass-theme="light"] .virtualized-table .row.selected .upl-status {
+  color: #1e3a8a !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.24);
+  font-weight: 600;
+}
+
+:root[data-up-glass-theme="dark"] #zotero-items-tree .row.selected .upl-status,
+:root[data-up-glass-theme="dark"] .virtualized-table .row.selected .upl-status {
+  color: #f8fafc !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  box-shadow: inset 0 0 0 1px rgba(203, 222, 255, 0.24);
+}
+
+/* 搜索框：彻底消除图 3 的双层椭圆边框（外层透明零边框，内层保留单一精致胶囊边框） */
+:root[data-up-glass-theme] search-textbox,
+:root[data-up-glass-theme] #zotero-tb-search {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+:root[data-up-glass-theme] search-textbox > *,
+:root[data-up-glass-theme] #zotero-tb-search > *,
+:root[data-up-glass-theme] #zotero-tb-search .search-textbox-container,
+:root[data-up-glass-theme] #zotero-tag-selector input[type="search"],
+:root[data-up-glass-theme] #zotero-tag-selector .tag-selector-filter {
+  border-radius: 999px !important;
+  background: var(--up-glass-input-bg) !important;
+  border: 1px solid var(--up-glass-border-soft) !important;
+  color: var(--up-glass-text) !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+  transition: border-color 160ms ease, box-shadow 180ms ease;
+}
+
+:root[data-up-glass-theme] #zotero-tb-search:focus-within > *,
+:root[data-up-glass-theme] #zotero-tb-search:focus-within .search-textbox-container {
+  border-color: var(--up-glass-accent) !important;
+  box-shadow: 0 0 0 2.5px var(--up-glass-accent-soft) !important;
+}
+
+/* 左侧标签管理器 */
+:root[data-up-glass-theme] #zotero-tag-selector-container {
+  border-top: 1px solid var(--up-glass-border-soft) !important;
+}
+
+:root[data-up-glass-theme] #universal-plugin-document-tag-list .universal-plugin-tag-item,
+:root[data-up-glass-theme] #zotero-tag-selector .tag-selector-item {
+  border-radius: 999px !important;
+  border: 1px solid var(--up-glass-border-soft);
+  background: var(--up-glass-pill-bg);
+  color: var(--up-glass-text) !important;
+}
+
+/* 工具栏按钮、菜单与右侧竖排图标栏（修复右侧 AI 图标成实心圆块的问题） */
+:root[data-up-glass-theme] .zotero-tb-button,
+:root[data-up-glass-theme] #zotero-items-toolbar toolbarbutton,
+:root[data-up-glass-theme] #zotero-collections-toolbar toolbarbutton {
+  border-radius: 999px !important;
+  color: var(--up-glass-text) !important;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 160ms ease,
+              box-shadow 180ms ease;
+}
+
+:root[data-up-glass-theme="dark"] #main-menubar > menu,
+:root[data-up-glass-theme="dark"] .titlebar-button,
+:root[data-up-glass-theme="dark"] .zotero-tb-button,
+:root[data-up-glass-theme="dark"] #zotero-items-toolbar toolbarbutton,
+:root[data-up-glass-theme="dark"] #zotero-collections-toolbar toolbarbutton {
+  color: #e2e8f0 !important;
+  fill: currentColor;
+}
+
+:root[data-up-glass-theme] .zotero-tb-button:hover,
+:root[data-up-glass-theme] #zotero-items-toolbar toolbarbutton:hover,
+:root[data-up-glass-theme] #zotero-collections-toolbar toolbarbutton:hover {
+  background: var(--up-glass-surface-hover) !important;
+  box-shadow: var(--up-glass-highlight);
+}
+
+:root[data-up-glass-theme][data-up-glass-motion="on"] .zotero-tb-button:hover,
+:root[data-up-glass-theme][data-up-glass-motion="on"] #zotero-items-toolbar toolbarbutton:hover {
+  transform: translateY(-1px);
+}
+
+:root[data-up-glass-theme][data-up-glass-motion="on"] .zotero-tb-button:active,
+:root[data-up-glass-theme][data-up-glass-motion="on"] #zotero-items-toolbar toolbarbutton:active {
+  transform: scale(0.95);
+}
+
+:root[data-up-glass-theme] item-pane-sidenav,
+:root[data-up-glass-theme] #zotero-item-pane-sidenav,
+:root[data-up-glass-theme] .item-pane-sidenav {
+  background: color-mix(in srgb, var(--up-glass-surface) 44%, transparent) !important;
+  border-inline-start: 1px solid var(--up-glass-border-soft) !important;
+}
+
+:root[data-up-glass-theme] #zotero-item-pane[collapsed="true"] item-pane-sidenav,
+:root[data-up-glass-theme] #zotero-item-pane[collapsed="true"] #zotero-item-pane-sidenav,
+:root[data-up-glass-theme] #zotero-item-pane[collapsed="true"] .item-pane-sidenav {
+  background: transparent !important;
+  border-inline-start: 0 !important;
+}
+
+:root[data-up-glass-theme] item-pane-sidenav .btn {
+  border-radius: 9px !important;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+:root[data-up-glass-theme] item-pane-sidenav .btn:hover {
+  background: var(--up-glass-surface-hover) !important;
+}
+
+:root[data-up-glass-theme] item-pane-sidenav .btn.active {
+  background: var(--up-glass-accent-soft) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--up-glass-accent) 40%, transparent) !important;
+}
+
+:root[data-up-glass-theme="dark"] item-pane-sidenav .upra-ai-tab.btn[custom] {
+  fill: #60a5fa !important;
+  stroke: #60a5fa !important;
+}
+
+:root[data-up-glass-theme="light"] item-pane-sidenav .upra-ai-tab.btn[custom] {
+  fill: #2563eb !important;
+  stroke: #2563eb !important;
+}
+
+/* ==========================================================================
+   六、右侧信息面板与浓缩版 AI 侧栏（.upra-*）深度冰曜蓝玻璃适配
+   ========================================================================== */
+
+:root[data-up-glass-theme] .upra-shell,
+:root[data-up-glass-theme] .upra-shell.upra-main-dock {
+  background: transparent !important;
+  color: var(--up-glass-text) !important;
+}
+
+:root[data-up-glass-theme] .upra-main-dock .upra-head,
+:root[data-up-glass-theme] .upra-compact-bar {
+  border-bottom: 1px solid var(--up-glass-border-soft) !important;
+  color: var(--up-glass-text) !important;
+}
+
+:root[data-up-glass-theme] .upra-options-drawer {
+  background: color-mix(in srgb, var(--up-glass-surface-elevated) 56%, transparent) !important;
+  border-bottom: 1px solid var(--up-glass-border-soft) !important;
+}
+
+:root[data-up-glass-theme] .upra-main-title,
+:root[data-up-glass-theme] .upra-welcome-title,
+:root[data-up-glass-theme] .upra-attachments-head,
+:root[data-up-glass-theme] .upra-note-title,
+:root[data-up-glass-theme] .upra-note-field-label {
+  color: var(--up-glass-text) !important;
+}
+
+:root[data-up-glass-theme] .upra-icon-btn,
+:root[data-up-glass-theme] .upra-mode-label,
+:root[data-up-glass-theme] .upra-welcome,
+:root[data-up-glass-theme] .upra-welcome-text,
+:root[data-up-glass-theme] .upra-attach-status,
+:root[data-up-glass-theme] .upra-attach-empty,
+:root[data-up-glass-theme] .upra-model,
+:root[data-up-glass-theme] .upra-quote-btn,
+:root[data-up-glass-theme] .upra-note-path,
+:root[data-up-glass-theme] .upra-note-status,
+:root[data-up-glass-theme] .upra-agent-toggle {
+  color: var(--up-glass-text-muted) !important;
+}
+
+:root[data-up-glass-theme] .upra-conv-select,
+:root[data-up-glass-theme] .upra-prompt-select,
+:root[data-up-glass-theme] .upra-prompt-action,
+:root[data-up-glass-theme] .upra-prompt-editor,
+:root[data-up-glass-theme] .upra-prompt-label-input,
+:root[data-up-glass-theme] .upra-prompt-text-input,
+:root[data-up-glass-theme] .upra-mode-select,
+:root[data-up-glass-theme] .upra-agent-permission,
+:root[data-up-glass-theme] .upra-model-select,
+:root[data-up-glass-theme] .upra-prompt-toggle,
+:root[data-up-glass-theme] .upra-prompt-input,
+:root[data-up-glass-theme] .upra-quick-card,
+:root[data-up-glass-theme] .upra-composer-box,
+:root[data-up-glass-theme] .upra-note-field-input,
+:root[data-up-glass-theme] .upra-btn,
+:root[data-up-glass-theme] .upra-options-btn,
+:root[data-up-glass-theme] .upra-msg-assistant .upra-bubble {
+  background: var(--up-glass-input-bg) !important;
+  border: 1px solid var(--up-glass-border-soft) !important;
+  color: var(--up-glass-text) !important;
+  box-shadow: var(--up-glass-highlight);
+}
+
+:root[data-up-glass-theme] .upra-composer {
+  border-top: 0 !important;
+  background: transparent !important;
+}
+
+:root[data-up-glass-theme] .upra-composer-box .upra-input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--up-glass-text) !important;
+}
+
+:root[data-up-glass-theme] .upra-chip,
+:root[data-up-glass-theme] .upra-memory-pill {
+  background: var(--up-glass-accent-soft) !important;
+  border-color: color-mix(in srgb, var(--up-glass-accent) 34%, transparent) !important;
+  color: var(--up-glass-accent-bright) !important;
+}
+
+:root[data-up-glass-theme] .upra-send,
+:root[data-up-glass-theme] .upra-btn.upra-primary,
+:root[data-up-glass-theme] .upra-msg-user .upra-bubble {
+  background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%) !important;
+  border-color: rgba(255, 255, 255, 0.34) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px var(--up-glass-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+:root[data-up-glass-theme="dark"] .upra-conv-select option,
+:root[data-up-glass-theme="dark"] .upra-prompt-select option,
+:root[data-up-glass-theme="dark"] .upra-mode-select option,
+:root[data-up-glass-theme="dark"] .upra-agent-permission option,
+:root[data-up-glass-theme="dark"] .upra-model-select option {
+  background-color: #131a29;
+  color: #f1f5f9;
+}
+
+:root[data-up-glass-theme] #zotero-item-pane-content .collapsible-section,
+:root[data-up-glass-theme] #zotero-item-pane-content .item-pane-section {
+  border-color: var(--up-glass-border-soft) !important;
+  color: var(--up-glass-text) !important;
+}
+
+:root[data-up-glass-theme] #zotero-item-pane-content .section-header,
+:root[data-up-glass-theme] #zotero-item-pane-content label,
+:root[data-up-glass-theme] #zotero-item-pane-content th {
+  color: var(--up-glass-text-muted) !important;
+}
+
+:root[data-up-glass-theme] #zotero-item-pane-content input,
+:root[data-up-glass-theme] #zotero-item-pane-content textarea,
+:root[data-up-glass-theme] #zotero-item-pane-content editable-text {
+  color: var(--up-glass-text) !important;
+}
+
+/* ==========================================================================
+   七、液态动态极光微动效（纯 GPU transform/opacity，失焦自动暂停）
+   ========================================================================== */
+
+@keyframes up-glass-sheen {
+  0%, 100% { opacity: 0.72; transform: translate3d(0, 0, 0) scale(1); }
+  50% { opacity: 1; transform: translate3d(16px, -8px, 0) scale(1.03); }
+}
+
+:root[data-up-glass-theme][data-up-glass-motion="on"] #zotero-pane::before {
+  content: "";
+  position: fixed;
+  inset: -48px;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle 340px at 14% 12%, rgba(59, 130, 246, 0.16), transparent 72%),
+    radial-gradient(circle 380px at 88% 20%, rgba(129, 140, 248, 0.14), transparent 72%),
+    radial-gradient(circle 300px at 78% 86%, rgba(56, 189, 248, 0.14), transparent 72%);
+  animation: up-glass-sheen 16s ease-in-out infinite;
+}
+
+:root[data-up-glass-idle="true"] #zotero-pane::before,
+:root[data-up-glass-motion="off"] #zotero-pane::before {
+  animation-play-state: paused !important;
+}
+
+/* ==========================================================================
+   八、Zotero 科研宠物（底部液态玻璃胶囊 + 点击展开工作量统计仪表盘）
+   ========================================================================== */
+
+#up-zotero-pet-dock {
+  position: relative;
+  flex: 0 0 auto;
+  margin: 6px 8px 8px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--up-glass-border, rgba(15, 23, 42, 0.12));
+  background: var(--up-glass-card-bg, rgba(255, 255, 255, 0.86));
+  color: var(--up-glass-text, var(--fill-primary, #0f172a));
+  box-shadow: var(--up-glass-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.72)),
+              var(--up-glass-shadow, 0 6px 18px rgba(15, 23, 42, 0.08));
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  user-select: none;
+  overflow: hidden;
+  z-index: 25;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 180ms ease,
+              box-shadow 180ms ease;
+}
+
+#up-zotero-pet-dock::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.18) 50%, transparent 72%);
+  transform: translateX(-115%);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-up-glass-motion="on"] #up-zotero-pet-dock:hover::after {
+  transform: translateX(115%);
+}
+
+#up-zotero-pet-dock:hover {
+  border-color: color-mix(in srgb, var(--up-glass-accent, #3b82f6) 52%, var(--up-glass-border, rgba(15, 23, 42, 0.14)));
+}
+
+#up-zotero-pet-dock.collapsed {
+  padding: 5px 9px;
+  border-radius: 999px;
+}
+
+#up-zotero-pet-dock .up-pet-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+
+#up-zotero-pet-dock .up-pet-avatar {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: radial-gradient(circle at 30% 25%, rgba(59, 130, 246, 0.24), rgba(59, 130, 246, 0.06) 72%);
+  border: 1px solid color-mix(in srgb, var(--up-glass-accent, #3b82f6) 30%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+#up-zotero-pet-dock.collapsed .up-pet-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+}
+
+#up-zotero-pet-dock .up-pet-avatar svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+
+#up-zotero-pet-dock.collapsed .up-pet-avatar svg {
+  width: 18px;
+  height: 18px;
+}
+
+#up-zotero-pet-dock .up-pet-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#up-zotero-pet-dock .up-pet-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+#up-zotero-pet-dock .up-pet-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#up-zotero-pet-dock .up-pet-state-pill {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--up-glass-accent-soft, rgba(59, 130, 246, 0.14));
+  color: var(--up-glass-accent-bright, #2563eb);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+#up-zotero-pet-dock[data-pet-mood="reading"] .up-pet-state-pill {
+  background: rgba(34, 197, 94, 0.20);
+  color: #34d399;
+}
+
+#up-zotero-pet-dock[data-pet-mood="goal"] .up-pet-state-pill {
+  background: linear-gradient(135deg, #60a5fa, #2563eb);
+  color: #ffffff;
+}
+
+#up-zotero-pet-dock .up-pet-summary {
+  font-size: 11px;
+  color: var(--up-glass-text-muted, var(--fill-secondary, #475569));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#up-zotero-pet-dock.collapsed .up-pet-progress-track,
+#up-zotero-pet-dock.collapsed .up-pet-state-pill {
+  display: none;
+}
+
+#up-zotero-pet-dock .up-pet-progress-track {
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+#up-zotero-pet-dock .up-pet-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8 0%, #3b82f6 58%, #6366f1 100%);
+  box-shadow: 0 0 8px var(--up-glass-accent-glow, rgba(59, 130, 246, 0.32));
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#up-zotero-pet-dock .up-pet-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+#up-zotero-pet-dock .up-pet-icon-btn {
+  appearance: none;
+  -moz-appearance: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--up-glass-text-muted, var(--fill-secondary, #64748b));
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+#up-zotero-pet-dock .up-pet-icon-btn:hover {
+  background: var(--up-glass-surface-hover, rgba(15, 23, 42, 0.08));
+  color: var(--up-glass-text, var(--fill-primary, #0f172a));
+}
+
+@keyframes up-pet-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2.2px); }
+}
+
+@keyframes up-pet-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.12); }
+}
+
+@keyframes up-pet-hop {
+  0% { transform: scale(1) translateY(0); }
+  35% { transform: scale(1.08, 0.94) translateY(-4px); }
+  70% { transform: scale(0.96, 1.04) translateY(0); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+:root:not([data-up-glass-motion="off"]):not([data-up-glass-idle="true"]) #up-zotero-pet-dock .up-pet-body {
+  animation: up-pet-float 3.6s ease-in-out infinite;
+}
+
+:root:not([data-up-glass-motion="off"]):not([data-up-glass-idle="true"]) #up-zotero-pet-dock .up-pet-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: up-pet-blink 5.2s ease-in-out infinite;
+}
+
+#up-zotero-pet-dock.is-bouncing .up-pet-body {
+  animation: up-pet-hop 360ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* 展开的液态玻璃工作量仪表盘弹窗 */
+#up-zotero-pet-popover {
+  position: fixed;
+  width: 274px;
+  max-width: calc(100vw - 24px);
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid var(--up-glass-border-strong, rgba(203, 222, 255, 0.24));
+  background:
+    linear-gradient(148deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 48%, rgba(148, 197, 255, 0.06) 100%),
+    rgba(16, 22, 36, 0.86);
+  color: var(--up-glass-text, #f1f5f9);
+  box-shadow: var(--up-glass-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.22)),
+              0 20px 48px rgba(2, 6, 23, 0.50);
+  backdrop-filter: blur(22px) saturate(175%);
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  z-index: 9990;
+  transform-origin: bottom left;
+  animation: up-pet-pop-in 210ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root:not([data-up-glass-theme="dark"]) #up-zotero-pet-popover {
+  background:
+    linear-gradient(148deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.72) 52%, rgba(240, 247, 255, 0.86) 100%),
+    rgba(255, 255, 255, 0.80);
+  color: #0f172a;
+  border-color: rgba(255, 255, 255, 0.96);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.98), 0 16px 38px rgba(30, 64, 175, 0.14);
+}
+
+#up-zotero-pet-popover[hidden] {
+  display: none !important;
+}
+
+@keyframes up-pet-pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.up-pet-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.up-pet-pop-brand strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.up-pet-pop-brand span {
+  display: block;
+  font-size: 11px;
+  color: var(--up-glass-text-muted, #94a3b8);
+}
+
+.up-pet-species-bar {
+  display: inline-flex;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  border: 1px solid var(--up-glass-border-soft, rgba(203, 222, 255, 0.12));
+}
+
+.up-pet-species-btn {
+  appearance: none;
+  -moz-appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: transparent;
+  color: var(--up-glass-text-muted, #64748b);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.up-pet-species-btn.active {
+  background: linear-gradient(135deg, #60a5fa, #2563eb);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.34);
+}
+
+.up-pet-speech {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  font-size: 11.5px;
+  line-height: 1.48;
+  background: var(--up-glass-accent-soft, rgba(59, 130, 246, 0.14));
+  border: 1px solid color-mix(in srgb, var(--up-glass-accent, #3b82f6) 28%, transparent);
+}
+
+.up-pet-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.up-pet-kpi {
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--up-glass-border-soft, rgba(203, 222, 255, 0.12));
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.up-pet-kpi-label {
+  display: block;
+  font-size: 10.5px;
+  color: var(--up-glass-text-muted, #64748b);
+  margin-bottom: 2px;
+}
+
+.up-pet-kpi-val {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.up-pet-chart-box {
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--up-glass-border-soft, rgba(203, 222, 255, 0.12));
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  margin-bottom: 9px;
+}
+
+.up-pet-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  color: var(--up-glass-text-muted, #64748b);
+  margin-bottom: 7px;
+}
+
+.up-pet-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  align-items: end;
+  height: 46px;
+}
+
+.up-pet-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.up-pet-bar {
+  width: 100%;
+  min-height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--up-glass-accent, #3b82f6) 38%, transparent);
+  transition: height 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;
+}
+
+.up-pet-bar.is-today {
+  background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+  box-shadow: 0 0 10px var(--up-glass-accent-glow, rgba(59, 130, 246, 0.38));
+}
+
+.up-pet-bar-day {
+  font-size: 9.5px;
+  color: var(--up-glass-text-dim, #71717a);
+}
+
+.up-pet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--up-glass-text-muted, #64748b);
+}
+
+.up-pet-goal-btn {
+  appearance: none;
+  -moz-appearance: none;
+  border: 1px solid var(--up-glass-border-soft, rgba(203, 222, 255, 0.16));
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 10.5px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.up-pet-goal-btn:hover {
+  border-color: var(--up-glass-accent, #3b82f6);
+  color: var(--up-glass-accent-bright, #3b82f6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #zotero-pane::before,
+  #up-zotero-pet-dock .up-pet-body,
+  #up-zotero-pet-dock .up-pet-eyes,
+  #up-zotero-pet-popover {
+    animation: none !important;
+  }
+  #up-zotero-pet-dock::after,
+  #up-glass-toolbar-controls .up-glass-tb-btn,
+  :root[data-up-glass-theme] .zotero-tb-button,
+  :root[data-up-glass-theme] #zotero-items-toolbar toolbarbutton {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   九、全局窗口适配：Zotero 设置窗口（常规/账户/导出/引用/高级/插件）与各弹窗
+   ========================================================================== */
+
+:root[data-up-glass-theme] #zotero-prefs,
+:root[data-up-glass-theme] prefwindow,
+:root[data-up-glass-theme] .navigation,
+:root[data-up-glass-theme] .main-content,
+:root[data-up-glass-theme] .paneDeckContainer,
+:root[data-up-glass-theme] #mainPrefPane {
+  background: transparent !important;
+  color: var(--up-glass-text) !important;
+}
+
+:root[data-up-glass-theme] .navigation,
+:root[data-up-glass-theme] #categories {
+  background: var(--up-glass-card-bg) !important;
+  border-inline-end: 1px solid var(--up-glass-border) !important;
+  box-shadow: var(--up-glass-highlight);
+}
+
+:root[data-up-glass-theme] #categories .category {
+  border-radius: 10px !important;
+  margin: 2px 8px !important;
+  color: var(--up-glass-text) !important;
+  transition: background-color 140ms ease, box-shadow 160ms ease;
+}
+
+:root[data-up-glass-theme] #categories .category:hover {
+  background: var(--up-glass-surface-hover) !important;
+}
+
+:root[data-up-glass-theme] #categories .category[selected],
+:root[data-up-glass-theme] #categories .category[current] {
+  background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px var(--up-glass-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+:root[data-up-glass-theme] groupbox,
+:root[data-up-glass-theme] .cleanup-shell .cleanup-card,
+:root[data-up-glass-theme] .category-shell .category-row,
+:root[data-up-glass-theme] .context-menu-shell .context-menu-card {
+  background: var(--up-glass-card-bg) !important;
+  border-color: var(--up-glass-border) !important;
+  box-shadow: var(--up-glass-highlight), var(--up-glass-shadow);
+  color: var(--up-glass-text) !important;
+}
+
+:root[data-up-glass-theme] .cleanup-shell,
+:root[data-up-glass-theme] .category-shell,
+:root[data-up-glass-theme] .context-menu-shell,
+:root[data-up-glass-theme] .up-overview-shell {
+  background: var(--up-glass-aurora) !important;
+  color: var(--up-glass-text) !important;
+}

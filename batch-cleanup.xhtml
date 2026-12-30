@@ -1,0 +1,116 @@
+<?xml version="1.0"?>
+<?xml-stylesheet href="batch-cleanup.css" type="text/css"?>
+<window id="universal-plugin-batch-cleanup"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        title="批量管理标签与笔记"
+        width="860" height="720"
+        persist="width height screenX screenY">
+  <script src="batch-cleanup.js" type="application/javascript"/>
+  <html:main class="cleanup-shell">
+    <html:header class="cleanup-header">
+      <html:div>
+        <html:h1>批量管理</html:h1>
+        <html:p class="cleanup-intro">一次处理多个条目，修改前可预览，操作后自动刷新。</html:p>
+      </html:div>
+      <html:span id="cleanup-scope" class="cleanup-scope"></html:span>
+    </html:header>
+
+    <html:div class="cleanup-content">
+      <html:section id="panel-add" class="cleanup-panel" aria-labelledby="panel-add-title">
+        <html:div class="cleanup-section-head">
+          <html:div class="cleanup-section-title">
+            <html:span class="cleanup-step">1</html:span>
+            <html:div><html:h2 id="panel-add-title">添加标签</html:h2><html:p>输入新标签，或从已有标签中快速选择。</html:p></html:div>
+          </html:div>
+          <html:span id="add-count" class="cleanup-count">0</html:span>
+        </html:div>
+
+        <html:div class="cleanup-card">
+          <html:div class="cleanup-card-head compact">
+            <html:div><html:h3>输入标签</html:h3><html:p>支持分号、逗号或换行分隔；已有同名标签会自动跳过。</html:p></html:div>
+          </html:div>
+          <html:textarea id="add-tags-input" rows="3" placeholder="例如：待精读&#10;方法/编码&#10;2026"></html:textarea>
+          <html:div class="cleanup-inline-actions">
+            <html:span class="cleanup-summary">按 Enter 快速加入预览</html:span>
+            <html:button id="add-tags-parse" type="button">加入预览</html:button>
+          </html:div>
+        </html:div>
+
+        <html:div class="cleanup-card cleanup-subcard">
+          <html:div class="cleanup-card-head compact"><html:h3>待添加标签</html:h3><html:button id="add-clear" class="cleanup-link-button" type="button">清空待添加</html:button></html:div>
+          <html:div id="add-tags-preview" class="cleanup-tag-chips"></html:div>
+        </html:div>
+
+        <html:div class="cleanup-card cleanup-subcard">
+          <html:div class="cleanup-card-head compact"><html:h3>从已有标签中添加</html:h3></html:div>
+          <html:div id="add-existing-tags" class="cleanup-tag-chips cleanup-existing-tags"></html:div>
+        </html:div>
+
+        <html:div class="cleanup-actions">
+          <html:span id="add-summary" class="cleanup-summary"></html:span>
+          <html:span id="add-result" class="cleanup-result" aria-live="polite"></html:span>
+          <html:button id="add-tags-submit" class="cleanup-primary" type="button">添加到选中条目</html:button>
+        </html:div>
+      </html:section>
+
+      <html:section id="panel-tags" class="cleanup-panel" aria-labelledby="panel-tags-title">
+        <html:div class="cleanup-section-head">
+          <html:div class="cleanup-section-title">
+            <html:span class="cleanup-step">2</html:span>
+            <html:div><html:h2 id="panel-tags-title">批量删除标签</html:h2><html:p>仅从当前选中条目移除，不影响文献库中的其他条目。</html:p></html:div>
+          </html:div>
+        </html:div>
+
+        <html:div class="cleanup-card">
+          <html:div class="cleanup-card-head compact">
+            <html:h3>选择要移除的标签</html:h3>
+            <html:input id="tags-search" class="cleanup-search" type="search" placeholder="搜索标签" aria-label="搜索标签"/>
+          </html:div>
+          <html:div class="cleanup-selection-bar">
+            <html:button id="tags-select-all" type="button">全选当前结果</html:button>
+            <html:button id="tags-clear" type="button">清空选择</html:button>
+            <html:span id="tags-summary" class="cleanup-summary"></html:span>
+          </html:div>
+          <html:div class="cleanup-list-head"><html:span>标签名称</html:span><html:span>出现条目</html:span></html:div>
+          <html:div id="tags-list" class="cleanup-list" role="group" aria-label="标签列表"></html:div>
+          <html:p id="tags-empty" class="cleanup-empty" hidden="hidden"></html:p>
+        </html:div>
+
+        <html:div class="cleanup-actions">
+          <html:span id="tags-result" class="cleanup-result" aria-live="polite"></html:span>
+          <html:button id="tags-delete" class="cleanup-danger" type="button">删除选中标签</html:button>
+        </html:div>
+      </html:section>
+
+      <html:section id="panel-notes" class="cleanup-panel" aria-labelledby="panel-notes-title">
+        <html:div class="cleanup-section-head">
+          <html:div class="cleanup-section-title">
+            <html:span class="cleanup-step">3</html:span>
+            <html:div><html:h2 id="panel-notes-title">批量删除笔记</html:h2><html:p>笔记移入回收站后可恢复；已在回收站的笔记不会重复处理。</html:p></html:div>
+          </html:div>
+        </html:div>
+
+        <html:div class="cleanup-card">
+          <html:div class="cleanup-card-head compact">
+            <html:h3>选择要清理的笔记</html:h3>
+            <html:input id="notes-search" class="cleanup-search" type="search" placeholder="搜索笔记或来源" aria-label="搜索笔记"/>
+          </html:div>
+          <html:div class="cleanup-selection-bar">
+            <html:button id="notes-select-all" type="button">全选当前结果</html:button>
+            <html:button id="notes-clear" type="button">清空选择</html:button>
+            <html:span id="notes-summary" class="cleanup-summary"></html:span>
+          </html:div>
+          <html:div class="cleanup-list-head"><html:span>笔记内容</html:span><html:span>来源 / 状态</html:span></html:div>
+          <html:div id="notes-list" class="cleanup-list" role="group" aria-label="笔记列表"></html:div>
+          <html:p id="notes-empty" class="cleanup-empty" hidden="hidden"></html:p>
+        </html:div>
+
+        <html:div class="cleanup-actions">
+          <html:span id="notes-result" class="cleanup-result" aria-live="polite"></html:span>
+          <html:button id="notes-delete" class="cleanup-danger" type="button">移入回收站</html:button>
+        </html:div>
+      </html:section>
+    </html:div>
+  </html:main>
+</window>

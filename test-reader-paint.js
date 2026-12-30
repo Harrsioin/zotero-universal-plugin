@@ -1,0 +1,8 @@
+const assert=require('node:assert/strict'),{create}=require('./reader-paint');
+let selection='paper',renders=0,paints=0,observed=0,cleaned=0,callback;const node={id:'native-row'},host={renderItem(index,old){renders++;return old||{index};}},original=host.renderItem,win={};
+const gate=create({windows:()=>[win],selected:()=>selection,host:()=>host,invalidate:()=>{paints++;host.renderItem(0,node);},observe:fn=>{observed++;callback=fn;return ()=>cleaned++;}});
+const release=gate.acquire(),second=gate.acquire();assert.equal(observed,1);for(let i=0;i<50;i++)assert.equal(host.renderItem(0,node),node);assert.equal(renders,0,'隐藏文库重复更新不能运行昂贵的单元格绘制');assert.deepEqual(host.renderItem(1,null),{index:1},'没有既有 DOM 的新行仍用原生绘制');assert.equal(renders,1);
+release();assert.notEqual(host.renderItem,original,'其他阅读面板仍打开时保留合并');selection='zotero-pane';callback();assert.equal(paints,1,'返回文库一次绘制全部最新行');assert.equal(renders,2);host.renderItem(0,node);assert.equal(renders,3,'可见文库不能延迟绘制');second();assert.equal(host.renderItem,original);assert.equal(cleaned,1);
+selection='reader';const release2=gate.acquire();host.renderItem(0,node);release2();assert.notEqual(host.renderItem,original,'关闭面板后隐藏行仍须在返回时补画');selection='zotero-pane';callback();assert.equal(host.renderItem,original);assert.equal(paints,2);
+selection='reader';gate.acquire();host.renderItem(0,node);const owned=host.renderItem,foreign=function(...args){return owned.apply(this,args);};host.renderItem=foreign;gate.stop();assert.equal(host.renderItem,foreign,'不能覆盖后安装的第三方包装');const before=renders;host.renderItem(0,node);assert.equal(renders,before+1,'卸载后旧包装应直接调用原生函数');
+console.log('reader-paint: coalesced hidden rows, live native new rows, multi-panel ownership, tab-return flush and foreign wrapper teardown passed');

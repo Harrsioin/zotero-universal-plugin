@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet href="library-style-settings.css" type="text/css"?>
+<window xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul" xmlns:html="http://www.w3.org/1999/xhtml" title="列设置" width="560" height="660">
+<script src="library-style-settings.js" type="application/javascript"/>
+<html:main id="style-main">
+  <html:header class="up-dialog-head">
+    <html:div>
+      <html:h2 id="title"></html:h2>
+      <html:p class="up-dialog-sub">修改后点击“保存”立即应用，“取消”不保存；点右侧 ↶ 可恢复单项默认值。</html:p>
+    </html:div>
+  </html:header>
+  <html:div class="up-dialog-body">
+    <html:form id="fields" autocomplete="off"></html:form>
+  </html:div>
+  <html:p id="error" role="alert"></html:p>
+  <html:footer>
+    <html:button id="cancel" class="up-btn" type="button">取消</html:button>
+    <html:button id="set" class="up-btn up-btn-primary" type="button">保存</html:button>
+  </html:footer>
+</html:main>
+</window>

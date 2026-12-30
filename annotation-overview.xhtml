@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>批注总览</title>
+  <link rel="stylesheet" href="annotation-overview.css" />
+  <script defer="defer" src="annotation-overview.js"></script>
+</head>
+<body>
+  <header class="overview-header">
+    <div>
+      <h1 id="collection-title">批注总览</h1>
+      <p id="overview-stats" class="overview-stats"></p>
+    </div>
+    <div class="header-actions">
+      <input id="search-input" class="search-input" type="search" placeholder="搜索批注、评论、文献标题或标签…" aria-label="搜索批注" />
+      <select id="type-filter" class="type-filter" aria-label="按批注类型筛选">
+        <option value="">全部类型</option>
+        <option value="highlight">高亮</option>
+        <option value="underline">下划线</option>
+        <option value="note">便签</option>
+        <option value="image">图片</option>
+        <option value="ink">手写</option>
+      </select>
+      <label class="recursive-label">
+        <input id="recursive-toggle" type="checkbox" />
+        <span>含子文件夹</span>
+      </label>
+      <button id="export-markdown-button" class="secondary-button" type="button">导出 Markdown</button>
+      <button id="refresh-button" class="secondary-button" type="button">刷新</button>
+    </div>
+  </header>
+  <section class="color-filter-section" aria-label="按颜色筛选">
+    <div class="section-label">批注颜色</div>
+    <div id="color-filters" class="color-filters"></div>
+  </section>
+  <div class="overview-layout">
+    <aside class="tag-sidebar" aria-label="按标签筛选">
+      <div class="sidebar-heading">批注标签</div>
+      <div id="tag-filters" class="tag-filters"></div>
+    </aside>
+    <main id="annotation-content" class="annotation-content"></main>
+  </div>
+</body>
+</html>
